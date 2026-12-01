@@ -1,0 +1,748 @@
+symbol,sector,industry,fetched
+A,Healthcare,Diagnostics & Research,2026-11-30
+AA,Basic Materials,Aluminum,2026-11-30
+AAL,Industrials,Airlines,2026-11-30
+AAON,Industrials,Building Products & Equipment,2026-11-30
+AAP,Consumer Cyclical,Auto Parts,2026-11-30
+AAPL,Technology,Consumer Electronics,2026-11-30
+ABT,Healthcare,Medical Devices,2026-11-30
+ACAD,Healthcare,Biotechnology,2026-11-30
+ACGL,Financial Services,Insurance - Diversified,2026-11-30
+ACHC,Healthcare,Medical Care Facilities,2026-11-30
+ACIW,Technology,Software - Infrastructure,2026-11-30
+ACM,Industrials,Engineering & Construction,2026-11-30
+ACN,Technology,Information Technology Services,2026-11-30
+ADBE,Technology,Software - Application,2026-11-30
+ADC,Real Estate,REIT - Retail,2026-11-30
+ADEA,Technology,Software - Application,2026-11-30
+ADI,Technology,Semiconductors,2026-11-30
+ADM,Consumer Defensive,Farm Products,2026-11-30
+ADP,Technology,Software - Application,2026-11-30
+ADSK,Technology,Software - Application,2026-11-30
+AEE,Utilities,Utilities - Regulated Electric,2026-11-30
+AEHL,Industrials,Building Products & Equipment,2026-11-30
+AEHR,Technology,Semiconductor Equipment & Materials,2026-11-30
+AEM,Basic Materials,Gold,2026-11-30
+AEO,Consumer Cyclical,Apparel Retail,2026-11-30
+AEP,Utilities,Utilities - Regulated Electric,2026-11-30
+AER,Industrials,Rental & Leasing Services,2026-11-30
+AES,Utilities,Utilities - Diversified,2026-11-30
+AFL,Financial Services,Insurance - Life,2026-11-30
+AG,Basic Materials,Silver,2026-11-30
+AGI,Basic Materials,Gold,2026-11-30
+AIG,Financial Services,Insurance - Diversified,2026-11-30
+AJG,Financial Services,Insurance Brokers,2026-11-30
+AKAM,Technology,Software - Infrastructure,2026-11-30
+AKR,Real Estate,REIT - Retail,2026-11-30
+ALB,Basic Materials,Specialty Chemicals,2026-11-30
+ALK,Industrials,Airlines,2026-11-30
+ALKS,Healthcare,Drug Manufacturers - Specialty & Generic,2026-11-30
+ALL,Financial Services,Insurance - Property & Casualty,2026-11-30
+ALNY,Healthcare,Biotechnology,2026-11-30
+AMAT,Technology,Semiconductor Equipment & Materials,2026-11-30
+AMD,Technology,Semiconductors,2026-11-30
+AME,Industrials,Specialty Industrial Machinery,2026-11-30
+AMGN,Healthcare,Drug Manufacturers - General,2026-11-30
+AMKR,Technology,Semiconductor Equipment & Materials,2026-11-30
+AMT,Real Estate,REIT - Specialty,2026-11-30
+AMX,Communication Services,Telecom Services,2026-11-30
+AMZN,Consumer Cyclical,Internet Retail,2026-11-30
+ANF,Consumer Cyclical,Apparel Retail,2026-11-30
+AON,Financial Services,Insurance Brokers,2026-11-30
+AOS,Industrials,Specialty Industrial Machinery,2026-11-30
+APA,Energy,Oil & Gas E&P,2026-11-30
+APD,Basic Materials,Specialty Chemicals,2026-11-30
+APH,Technology,Electronic Components,2026-11-30
+APPS,Technology,Software - Application,2026-11-30
+ARCC,Financial Services,Asset Management,2026-11-30
+ARE,Real Estate,REIT - Office,2026-11-30
+AROC,Energy,Oil & Gas Equipment & Services,2026-11-30
+ARR,Real Estate,REIT - Mortgage,2026-11-30
+ARWR,Healthcare,Biotechnology,2026-11-30
+ASB,Financial Services,Banks - Regional,2026-11-30
+ASML,Technology,Semiconductor Equipment & Materials,2026-11-30
+ASX,Technology,Semiconductors,2026-11-30
+ATEC,Healthcare,Medical Devices,2026-11-30
+ATI,Industrials,Metal Fabrication,2026-11-30
+ATO,Utilities,Utilities - Regulated Gas,2026-11-30
+AU,Basic Materials,Gold,2026-11-30
+AUB,Financial Services,Banks - Regional,2026-11-30
+AVAV,Industrials,Aerospace & Defense,2026-11-30
+AVT,Technology,Electronics & Computer Distribution,2026-11-30
+AWK,Utilities,Utilities - Regulated Water,2026-11-30
+AXGN,Healthcare,Medical Devices,2026-11-30
+AXON,Industrials,Aerospace & Defense,2026-11-30
+AXP,Financial Services,Credit Services,2026-11-30
+AXTI,Technology,Semiconductor Equipment & Materials,2026-11-30
+AZN,Healthcare,Drug Manufacturers - General,2026-11-30
+B,Basic Materials,Gold,2026-11-30
+BA,Industrials,Aerospace & Defense,2026-11-30
+BAC,Financial Services,Banks - Diversified,2026-11-30
+BALL,Consumer Cyclical,Packaging & Containers,2026-11-30
+BANC,Financial Services,Banks - Regional,2026-11-30
+BAX,Healthcare,Medical Instruments & Supplies,2026-11-30
+BBVA,Financial Services,Banks - Diversified,2026-11-30
+BBWI,Consumer Cyclical,Specialty Retail,2026-11-30
+BBY,Consumer Cyclical,Specialty Retail,2026-11-30
+BCE,Communication Services,Telecom Services,2026-11-30
+BCS,Financial Services,Banks - Diversified,2026-11-30
+BDX,Healthcare,Medical Instruments & Supplies,2026-11-30
+BEN,Financial Services,Asset Management,2026-11-30
+BF-B,Consumer Defensive,Beverages - Wineries & Distilleries,2026-11-30
+BG,Consumer Defensive,Farm Products,2026-11-30
+BGC,Financial Services,Capital Markets,2026-11-30
+BHP,Basic Materials,Other Industrial Metals & Mining,2026-11-30
+BIDU,Communication Services,Internet Content & Information,2026-11-30
+BIIB,Healthcare,Drug Manufacturers - General,2026-11-30
+BKD,Healthcare,Medical Care Facilities,2026-11-30
+BKNG,Consumer Cyclical,Travel Services,2026-11-30
+BKR,Energy,Oil & Gas Equipment & Services,2026-11-30
+BLDR,Industrials,Building Products & Equipment,2026-11-30
+BLFS,Healthcare,Medical Instruments & Supplies,2026-11-30
+BMRN,Healthcare,Biotechnology,2026-11-30
+BMY,Healthcare,Drug Manufacturers - General,2026-11-30
+BN,Financial Services,Asset Management,2026-11-30
+BNS,Financial Services,Banks - Diversified,2026-11-30
+BNY,Financial Services,Banks - Diversified,2026-11-30
+BP,Energy,Oil & Gas Integrated,2026-11-30
+BR,Technology,Information Technology Services,2026-11-30
+BRK-B,Financial Services,Insurance - Diversified,2026-11-30
+BRKR,Healthcare,Medical Devices,2026-11-30
+BRO,Financial Services,Insurance Brokers,2026-11-30
+BRSL,Consumer Cyclical,Gambling,2026-11-30
+BSX,Healthcare,Medical Devices,2026-11-30
+BTI,Consumer Defensive,Tobacco,2026-11-30
+BVN,Basic Materials,Other Precious Metals & Mining,2026-11-30
+BWA,Consumer Cyclical,Auto Parts,2026-11-30
+BX,Financial Services,Asset Management,2026-11-30
+BXMT,Real Estate,REIT - Mortgage,2026-11-30
+BXP,Real Estate,REIT - Office,2026-11-30
+C,Financial Services,Banks - Diversified,2026-11-30
+CAG,Consumer Defensive,Packaged Foods,2026-11-30
+CAH,Healthcare,Medical Distribution,2026-11-30
+CAKE,Consumer Cyclical,Restaurants,2026-11-30
+CALY,Consumer Cyclical,Leisure,2026-11-30
+CAT,Industrials,Farm & Heavy Construction Machinery,2026-11-30
+CB,Financial Services,Insurance - Property & Casualty,2026-11-30
+CBRE,Real Estate,Real Estate Services,2026-11-30
+CBSH,Financial Services,Banks - Regional,2026-11-30
+CBZ,Industrials,Specialty Business Services,2026-11-30
+CCEP,Consumer Defensive,Beverages - Non-Alcoholic,2026-11-30
+CCI,Real Estate,REIT - Specialty,2026-11-30
+CCJ,Energy,Uranium,2026-11-30
+CCL,Consumer Cyclical,Travel Services,2026-11-30
+CDE,Basic Materials,Gold,2026-11-30
+CDNS,Technology,Software - Application,2026-11-30
+CE,Basic Materials,Chemicals,2026-11-30
+CELH,Consumer Defensive,Beverages - Non-Alcoholic,2026-11-30
+CENX,Basic Materials,Aluminum,2026-11-30
+CF,Basic Materials,Agricultural Inputs,2026-11-30
+CGAU,Basic Materials,Gold,2026-11-30
+CGNX,Technology,Scientific & Technical Instruments,2026-11-30
+CHD,Consumer Defensive,Household & Personal Products,2026-11-30
+CHDN,Consumer Cyclical,Gambling,2026-11-30
+CHKP,Technology,Software - Infrastructure,2026-11-30
+CHRW,Industrials,Integrated Freight & Logistics,2026-11-30
+CI,Healthcare,Healthcare Plans,2026-11-30
+CIEN,Technology,Communication Equipment,2026-11-30
+CL,Consumer Defensive,Household & Personal Products,2026-11-30
+CLDX,Healthcare,Biotechnology,2026-11-30
+CLF,Basic Materials,Steel,2026-11-30
+CLMT,Basic Materials,Specialty Chemicals,2026-11-30
+CLS,Technology,Electronic Components,2026-11-30
+CLX,Consumer Defensive,Household & Personal Products,2026-11-30
+CM,Financial Services,Banks - Diversified,2026-11-30
+CMC,Industrials,Metal Fabrication,2026-11-30
+CMCSA,Communication Services,Telecom Services,2026-11-30
+CME,Financial Services,Financial Data & Stock Exchanges,2026-11-30
+CMG,Consumer Cyclical,Restaurants,2026-11-30
+CMI,Industrials,Specialty Industrial Machinery,2026-11-30
+CMS,Utilities,Utilities - Regulated Electric,2026-11-30
+CNC,Healthcare,Healthcare Plans,2026-11-30
+CNI,Industrials,Railroads,2026-11-30
+CNK,Communication Services,Entertainment,2026-11-30
+CNP,Utilities,Utilities - Regulated Electric,2026-11-30
+CNQ,Energy,Oil & Gas E&P,2026-11-30
+CNX,Energy,Oil & Gas E&P,2026-11-30
+COF,Financial Services,Credit Services,2026-11-30
+COHR,Technology,Scientific & Technical Instruments,2026-11-30
+COHU,Technology,Semiconductor Equipment & Materials,2026-11-30
+COLB,Financial Services,Banks - Regional,2026-11-30
+COO,Healthcare,Medical Instruments & Supplies,2026-11-30
+COP,Energy,Oil & Gas E&P,2026-11-30
+COR,Healthcare,Medical Distribution,2026-11-30
+CORT,Healthcare,Biotechnology,2026-11-30
+COST,Consumer Defensive,Discount Stores,2026-11-30
+CP,Industrials,Railroads,2026-11-30
+CPB,Consumer Defensive,Packaged Foods,2026-11-30
+CPRT,Industrials,Specialty Business Services,2026-11-30
+CRH,Basic Materials,Building Materials,2026-11-30
+CRI,Consumer Cyclical,Apparel Retail,2026-11-30
+CRK,Energy,Oil & Gas E&P,2026-11-30
+CRM,Technology,Software - Application,2026-11-30
+CROX,Consumer Cyclical,Footwear & Accessories,2026-11-30
+CSCO,Technology,Communication Equipment,2026-11-30
+CSGP,Real Estate,Real Estate Services,2026-11-30
+CSIQ,Technology,Solar,2026-11-30
+CSX,Industrials,Railroads,2026-11-30
+CTAS,Industrials,Specialty Business Services,2026-11-30
+CTSH,Technology,Information Technology Services,2026-11-30
+CUBE,Real Estate,REIT - Industrial,2026-11-30
+CUZ,Real Estate,REIT - Office,2026-11-30
+CVBF,Financial Services,Banks - Regional,2026-11-30
+CVI,Energy,Oil & Gas Refining & Marketing,2026-11-30
+CVS,Healthcare,Healthcare Plans,2026-11-30
+CVX,Energy,Oil & Gas Integrated,2026-11-30
+CX,Basic Materials,Building Materials,2026-11-30
+CXW,Industrials,Security & Protection Services,2026-11-30
+CYTK,Healthcare,Biotechnology,2026-11-30
+D,Utilities,Utilities - Regulated Electric,2026-11-30
+DAL,Industrials,Airlines,2026-11-30
+DAN,Consumer Cyclical,Auto Parts,2026-11-30
+DAR,Consumer Defensive,Packaged Foods,2026-11-30
+DB,Financial Services,Banks - Regional,2026-11-30
+DD,Basic Materials,Specialty Chemicals,2026-11-30
+DE,Industrials,Farm & Heavy Construction Machinery,2026-11-30
+DECK,Consumer Cyclical,Footwear & Accessories,2026-11-30
+DEI,Real Estate,REIT - Office,2026-11-30
+DEO,Consumer Defensive,Beverages - Wineries & Distilleries,2026-11-30
+DHI,Consumer Cyclical,Residential Construction,2026-11-30
+DHR,Healthcare,Diagnostics & Research,2026-11-30
+DHT,Energy,Oil & Gas Midstream,2026-11-30
+DINO,Energy,Oil & Gas Refining & Marketing,2026-11-30
+DIS,Communication Services,Entertainment,2026-11-30
+DK,Energy,Oil & Gas Refining & Marketing,2026-11-30
+DKS,Consumer Cyclical,Specialty Retail,2026-11-30
+DLR,Real Estate,REIT - Specialty,2026-11-30
+DLTR,Consumer Defensive,Discount Stores,2026-11-30
+DOC,Real Estate,REIT - Healthcare Facilities,2026-11-30
+DOV,Industrials,Specialty Industrial Machinery,2026-11-30
+DOX,Technology,Software - Infrastructure,2026-11-30
+DRH,Real Estate,REIT - Hotel & Motel,2026-11-30
+DRI,Consumer Cyclical,Restaurants,2026-11-30
+DTE,Utilities,Utilities - Regulated Electric,2026-11-30
+DUK,Utilities,Utilities - Regulated Electric,2026-11-30
+DVN,Energy,Oil & Gas E&P,2026-11-30
+DX,Real Estate,REIT - Mortgage,2026-11-30
+DXC,Technology,Information Technology Services,2026-11-30
+DXCM,Healthcare,Medical Devices,2026-11-30
+EAT,Consumer Cyclical,Restaurants,2026-11-30
+EBAY,Consumer Cyclical,Internet Retail,2026-11-30
+EC,Energy,Oil & Gas Integrated,2026-11-30
+ECHO,Communication Services,Telecom Services,2026-11-30
+ECL,Basic Materials,Specialty Chemicals,2026-11-30
+ED,Utilities,Utilities - Regulated Electric,2026-11-30
+EFX,Industrials,Consulting Services,2026-11-30
+EGO,Basic Materials,Gold,2026-11-30
+EIX,Utilities,Utilities - Regulated Electric,2026-11-30
+EL,Consumer Defensive,Household & Personal Products,2026-11-30
+ELS,Real Estate,REIT - Residential,2026-11-30
+ELV,Healthcare,Healthcare Plans,2026-11-30
+EMBJ,Industrials,Aerospace & Defense,2026-11-30
+EMN,Basic Materials,Specialty Chemicals,2026-11-30
+EMR,Industrials,Specialty Industrial Machinery,2026-11-30
+ENB,Energy,Oil & Gas Midstream,2026-11-30
+ENOV,Healthcare,Medical Devices,2026-11-30
+ENTG,Technology,Semiconductor Equipment & Materials,2026-11-30
+EOG,Energy,Oil & Gas E&P,2026-11-30
+EPD,Energy,Oil & Gas Midstream,2026-11-30
+EQNR,Energy,Oil & Gas Integrated,2026-11-30
+EQT,Energy,Oil & Gas E&P,2026-11-30
+ERIC,Technology,Communication Equipment,2026-11-30
+ES,Utilities,Utilities - Regulated Electric,2026-11-30
+ET,Energy,Oil & Gas Midstream,2026-11-30
+ETN,Industrials,Specialty Industrial Machinery,2026-11-30
+ETR,Utilities,Utilities - Regulated Electric,2026-11-30
+EVRG,Utilities,Utilities - Regulated Electric,2026-11-30
+EW,Healthcare,Medical Devices,2026-11-30
+EXC,Utilities,Utilities - Regulated Electric,2026-11-30
+EXEL,Healthcare,Biotechnology,2026-11-30
+EXK,Basic Materials,Silver,2026-11-30
+EXLS,Technology,Information Technology Services,2026-11-30
+EXPD,Industrials,Integrated Freight & Logistics,2026-11-30
+EXPE,Consumer Cyclical,Travel Services,2026-11-30
+EXR,Real Estate,REIT - Industrial,2026-11-30
+EXTR,Technology,Communication Equipment,2026-11-30
+EZPW,Financial Services,Credit Services,2026-11-30
+F,Consumer Cyclical,Auto Manufacturers,2026-11-30
+FAST,Industrials,Industrial Distribution,2026-11-30
+FBP,Financial Services,Banks - Regional,2026-11-30
+FCEL,Industrials,Electrical Equipment & Parts,2026-11-30
+FCX,Basic Materials,Copper,2026-11-30
+FDX,Industrials,Integrated Freight & Logistics,2026-11-30
+FE,Utilities,Utilities - Regulated Electric,2026-11-30
+FHN,Financial Services,Banks - Regional,2026-11-30
+FIS,Technology,Information Technology Services,2026-11-30
+FISV,,,
+FITB,Financial Services,Banks - Regional,2026-11-30
+FLEX,Technology,Electronic Components,2026-11-30
+FLG,Financial Services,Banks - Regional,2026-11-30
+FLR,Industrials,Engineering & Construction,2026-11-30
+FLS,Industrials,Specialty Industrial Machinery,2026-11-30
+FLUT,Consumer Cyclical,Gambling,2026-11-30
+FMC,Basic Materials,Agricultural Inputs,2026-11-30
+FNB,Financial Services,Banks - Regional,2026-11-30
+FNF,Financial Services,Insurance - Specialty,2026-11-30
+FORM,Technology,Semiconductor Equipment & Materials,2026-11-30
+FR,Real Estate,REIT - Industrial,2026-11-30
+FRO,Energy,Oil & Gas Midstream,2026-11-30
+FSLR,Technology,Solar,2026-11-30
+FSM,Basic Materials,Gold,2026-11-30
+FTI,Energy,Oil & Gas Equipment & Services,2026-11-30
+FULT,Financial Services,Banks - Regional,2026-11-30
+FUN,Consumer Cyclical,Leisure,2026-11-30
+G,Technology,Information Technology Services,2026-11-30
+GAP,Consumer Cyclical,Apparel Retail,2026-11-30
+GBCI,Financial Services,Banks - Regional,2026-11-30
+GD,Industrials,Aerospace & Defense,2026-11-30
+GE,Industrials,Aerospace & Defense,2026-11-30
+GEN,Technology,Software - Infrastructure,2026-11-30
+GEO,Industrials,Security & Protection Services,2026-11-30
+GFI,Basic Materials,Gold,2026-11-30
+GGG,Industrials,Specialty Industrial Machinery,2026-11-30
+GIL,Consumer Cyclical,Apparel Manufacturing,2026-11-30
+GILD,Healthcare,Drug Manufacturers - General,2026-11-30
+GIS,Consumer Defensive,Packaged Foods,2026-11-30
+GLNG,Energy,Oil & Gas Midstream,2026-11-30
+GLW,Technology,Electronic Components,2026-11-30
+GME,Consumer Cyclical,Specialty Retail,2026-11-30
+GNTX,Consumer Cyclical,Auto Parts,2026-11-30
+GNW,Financial Services,Insurance - Life,2026-11-30
+GOOG,Communication Services,Internet Content & Information,2026-11-30
+GOOGL,Communication Services,Internet Content & Information,2026-11-30
+GPC,Consumer Cyclical,Auto Parts,2026-11-30
+GPN,Industrials,Specialty Business Services,2026-11-30
+GPRE,Basic Materials,Chemicals,2026-11-30
+GS,Financial Services,Capital Markets,2026-11-30
+GSK,Healthcare,Drug Manufacturers - General,2026-11-30
+HAL,Energy,Oil & Gas Equipment & Services,2026-11-30
+HALO,Healthcare,Biotechnology,2026-11-30
+HAS,Consumer Cyclical,Leisure,2026-11-30
+HBAN,Financial Services,Banks - Regional,2026-11-30
+HBM,Basic Materials,Copper,2026-11-30
+HD,Consumer Cyclical,Home Improvement Retail,2026-11-30
+HDB,Financial Services,Banks - Regional,2026-11-30
+HE,Utilities,Utilities - Regulated Electric,2026-11-30
+HIG,Financial Services,Insurance - Diversified,2026-11-30
+HIMX,Technology,Semiconductors,2026-11-30
+HIW,Real Estate,REIT - Office,2026-11-30
+HL,Basic Materials,Other Precious Metals & Mining,2026-11-30
+HLF,Consumer Defensive,Packaged Foods,2026-11-30
+HLIT,Technology,Communication Equipment,2026-11-30
+HMC,Consumer Cyclical,Auto Manufacturers,2026-11-30
+HMY,Basic Materials,Gold,2026-11-30
+HOG,Consumer Cyclical,Recreational Vehicles,2026-11-30
+HOMB,Financial Services,Banks - Regional,2026-11-30
+HON,Industrials,Conglomerates,2026-11-30
+HOPE,Financial Services,Banks - Regional,2026-11-30
+HP,Energy,Oil & Gas Drilling,2026-11-30
+HPQ,Technology,Computer Hardware,2026-11-30
+HR,Real Estate,REIT - Healthcare Facilities,2026-11-30
+HRB,Consumer Cyclical,Personal Services,2026-11-30
+HRL,Consumer Defensive,Packaged Foods,2026-11-30
+HSBC,Financial Services,Banks - Diversified,2026-11-30
+HSIC,Healthcare,Medical Distribution,2026-11-30
+HST,Real Estate,REIT - Hotel & Motel,2026-11-30
+HSY,Consumer Defensive,Confectioners,2026-11-30
+HTGC,Financial Services,Asset Management,2026-11-30
+HUBG,Industrials,Integrated Freight & Logistics,2026-11-30
+HUM,Healthcare,Healthcare Plans,2026-11-30
+IAG,Basic Materials,Gold,2026-11-30
+IBKR,Financial Services,Capital Markets,2026-11-30
+IBM,Technology,Information Technology Services,2026-11-30
+IBN,Financial Services,Banks - Regional,2026-11-30
+ICE,Financial Services,Financial Data & Stock Exchanges,2026-11-30
+IFF,Basic Materials,Specialty Chemicals,2026-11-30
+ILMN,Healthcare,Diagnostics & Research,2026-11-30
+IMAX,Communication Services,Entertainment,2026-11-30
+INCY,Healthcare,Biotechnology,2026-11-30
+INFY,Technology,Information Technology Services,2026-11-30
+ING,Financial Services,Banks - Diversified,2026-11-30
+INOD,Technology,Information Technology Services,2026-11-30
+INSM,Healthcare,Biotechnology,2026-11-30
+INTC,Technology,Semiconductors,2026-11-30
+INTU,Technology,Software - Application,2026-11-30
+IONS,Healthcare,Biotechnology,2026-11-30
+IP,Consumer Cyclical,Packaging & Containers,2026-11-30
+IRDM,Communication Services,Telecom Services,2026-11-30
+IRM,Real Estate,REIT - Specialty,2026-11-30
+ISRG,Healthcare,Medical Instruments & Supplies,2026-11-30
+IT,Technology,Information Technology Services,2026-11-30
+ITW,Industrials,Specialty Industrial Machinery,2026-11-30
+IVZ,Financial Services,Asset Management,2026-11-30
+JBL,Technology,Electronic Components,2026-11-30
+JCI,Industrials,Building Products & Equipment,2026-11-30
+JEF,Financial Services,Capital Markets,2026-11-30
+JHX,Basic Materials,Building Materials,2026-11-30
+JKHY,Technology,Information Technology Services,2026-11-30
+JNJ,Healthcare,Drug Manufacturers - General,2026-11-30
+JPM,Financial Services,Banks - Diversified,2026-11-30
+KBH,Consumer Cyclical,Residential Construction,2026-11-30
+KBR,Industrials,Engineering & Construction,2026-11-30
+KDP,Consumer Defensive,Beverages - Non-Alcoholic,2026-11-30
+KEP,Utilities,Utilities - Regulated Electric,2026-11-30
+KEY,Financial Services,Banks - Regional,2026-11-30
+KGC,Basic Materials,Gold,2026-11-30
+KIM,Real Estate,REIT - Retail,2026-11-30
+KLAC,Technology,Semiconductor Equipment & Materials,2026-11-30
+KLIC,Technology,Semiconductor Equipment & Materials,2026-11-30
+KMB,Consumer Defensive,Household & Personal Products,2026-11-30
+KMPR,Financial Services,Insurance - Property & Casualty,2026-11-30
+KMT,Industrials,Tools & Accessories,2026-11-30
+KMX,Consumer Cyclical,Auto & Truck Dealerships,2026-11-30
+KNX,Industrials,Trucking,2026-11-30
+KO,Consumer Defensive,Beverages - Non-Alcoholic,2026-11-30
+KR,Consumer Defensive,Grocery Stores,2026-11-30
+KRC,Real Estate,REIT - Office,2026-11-30
+KRG,Real Estate,REIT - Retail,2026-11-30
+KSS,Consumer Cyclical,Department Stores,2026-11-30
+KT,Communication Services,Telecom Services,2026-11-30
+KTOS,Industrials,Aerospace & Defense,2026-11-30
+LAZ,Financial Services,Capital Markets,2026-11-30
+LBTYA,Communication Services,Telecom Services,2026-11-30
+LDOS,Technology,Information Technology Services,2026-11-30
+LEN,Consumer Cyclical,Residential Construction,2026-11-30
+LHX,Industrials,Aerospace & Defense,2026-11-30
+LIN,Basic Materials,Specialty Chemicals,2026-11-30
+LKQ,Consumer Cyclical,Auto Parts,2026-11-30
+LLY,Healthcare,Drug Manufacturers - General,2026-11-30
+LMT,Industrials,Aerospace & Defense,2026-11-30
+LNC,Financial Services,Insurance - Life,2026-11-30
+LNG,Energy,Oil & Gas Midstream,2026-11-30
+LNT,Utilities,Utilities - Regulated Electric,2026-11-30
+LOW,Consumer Cyclical,Home Improvement Retail,2026-11-30
+LPTH,Technology,Electronic Components,2026-11-30
+LPX,Industrials,Building Products & Equipment,2026-11-30
+LRCX,Technology,Semiconductor Equipment & Materials,2026-11-30
+LSCC,Technology,Semiconductors,2026-11-30
+LULU,Consumer Cyclical,Apparel Retail,2026-11-30
+LUV,Industrials,Airlines,2026-11-30
+LVS,Consumer Cyclical,Resorts & Casinos,2026-11-30
+LYV,Communication Services,Entertainment,2026-11-30
+M,Consumer Cyclical,Department Stores,2026-11-30
+MA,Financial Services,Credit Services,2026-11-30
+MAA,Real Estate,REIT - Residential,2026-11-30
+MAC,Real Estate,REIT - Retail,2026-11-30
+MAN,Industrials,Staffing & Employment Services,2026-11-30
+MAR,Consumer Cyclical,Lodging,2026-11-30
+MAS,Industrials,Building Products & Equipment,2026-11-30
+MAT,Consumer Cyclical,Leisure,2026-11-30
+MCD,Consumer Cyclical,Restaurants,2026-11-30
+MCHP,Technology,Semiconductors,2026-11-30
+MCK,Healthcare,Medical Distribution,2026-11-30
+MDLZ,Consumer Defensive,Confectioners,2026-11-30
+MDT,Healthcare,Medical Devices,2026-11-30
+MDU,Utilities,Utilities - Regulated Gas,2026-11-30
+MET,Financial Services,Insurance - Life,2026-11-30
+MFC,Financial Services,Insurance - Life,2026-11-30
+MFG,Financial Services,Banks - Regional,2026-11-30
+MGA,Consumer Cyclical,Auto Parts,2026-11-30
+MGM,Consumer Cyclical,Resorts & Casinos,2026-11-30
+MKC,Consumer Defensive,Packaged Foods,2026-11-30
+MKSI,Technology,Scientific & Technical Instruments,2026-11-30
+MKTX,Financial Services,Capital Markets,2026-11-30
+MLI,Industrials,Metal Fabrication,2026-11-30
+MMM,Industrials,Conglomerates,2026-11-30
+MNRO,Consumer Cyclical,Auto Parts,2026-11-30
+MNST,Consumer Defensive,Beverages - Non-Alcoholic,2026-11-30
+MO,Consumer Defensive,Tobacco,2026-11-30
+MOD,Industrials,Building Products & Equipment,2026-11-30
+MOH,Healthcare,Healthcare Plans,2026-11-30
+MOS,Basic Materials,Agricultural Inputs,2026-11-30
+MRK,Healthcare,Drug Manufacturers - General,2026-11-30
+MRSH,Financial Services,Insurance Brokers,2026-11-30
+MRVL,Technology,Semiconductors,2026-11-30
+MS,Financial Services,Capital Markets,2026-11-30
+MSFT,Technology,Software - Infrastructure,2026-11-30
+MSTR,Technology,Software - Application,2026-11-30
+MT,Basic Materials,Steel,2026-11-30
+MTB,Financial Services,Banks - Regional,2026-11-30
+MTCH,Communication Services,Internet Content & Information,2026-11-30
+MTG,Financial Services,Insurance - Specialty,2026-11-30
+MTZ,Industrials,Engineering & Construction,2026-11-30
+MU,Technology,Semiconductors,2026-11-30
+MUFG,Financial Services,Banks - Diversified,2026-11-30
+MUR,Energy,Oil & Gas E&P,2026-11-30
+MUX,Basic Materials,Other Precious Metals & Mining,2026-11-30
+MWA,Industrials,Specialty Industrial Machinery,2026-11-30
+NBIX,Healthcare,Drug Manufacturers - Specialty & Generic,2026-11-30
+NDAQ,Financial Services,Financial Data & Stock Exchanges,2026-11-30
+NEE,Utilities,Utilities - Regulated Electric,2026-11-30
+NEM,Basic Materials,Gold,2026-11-30
+NEO,Healthcare,Diagnostics & Research,2026-11-30
+NEOG,Healthcare,Medical Devices,2026-11-30
+NFLX,Communication Services,Entertainment,2026-11-30
+NI,Utilities,Utilities - Regulated Gas,2026-11-30
+NKE,Consumer Cyclical,Footwear & Accessories,2026-11-30
+NLY,Real Estate,REIT - Mortgage,2026-11-30
+NNN,Real Estate,REIT - Retail,2026-11-30
+NOG,Energy,Oil & Gas E&P,2026-11-30
+NOK,Technology,Communication Equipment,2026-11-30
+NOV,Energy,Oil & Gas Equipment & Services,2026-11-30
+NRG,Utilities,Utilities - Independent Power Producers,2026-11-30
+NSC,Industrials,Railroads,2026-11-30
+NTAP,Technology,Software - Infrastructure,2026-11-30
+NTDOY,Communication Services,Electronic Gaming & Multimedia,2026-11-30
+NTRS,Financial Services,Asset Management,2026-11-30
+NUE,Basic Materials,Steel,2026-11-30
+NVDA,Technology,Semiconductors,2026-11-30
+NVO,Healthcare,Drug Manufacturers - General,2026-11-30
+NVS,Healthcare,Drug Manufacturers - General,2026-11-30
+NWBI,Financial Services,Banks - Regional,2026-11-30
+NWG,Financial Services,Banks - Regional,2026-11-30
+NYT,Communication Services,Publishing,2026-11-30
+O,Real Estate,REIT - Retail,2026-11-30
+OC,Industrials,Building Products & Equipment,2026-11-30
+OCFC,Financial Services,Banks - Regional,2026-11-30
+ODFL,Industrials,Trucking,2026-11-30
+OGE,Utilities,Utilities - Regulated Electric,2026-11-30
+OHI,Real Estate,REIT - Healthcare Facilities,2026-11-30
+OII,Energy,Oil & Gas Equipment & Services,2026-11-30
+OKE,Energy,Oil & Gas Midstream,2026-11-30
+OLN,Basic Materials,Chemicals,2026-11-30
+OMC,Communication Services,Advertising Agencies,2026-11-30
+ON,Technology,Semiconductors,2026-11-30
+ONB,Financial Services,Banks - Regional,2026-11-30
+OPCH,Healthcare,Medical Care Facilities,2026-11-30
+ORCL,Technology,Software - Infrastructure,2026-11-30
+ORI,Financial Services,Insurance - Property & Casualty,2026-11-30
+ORKA,Healthcare,Biotechnology,2026-11-30
+ORLY,Consumer Cyclical,Auto Parts,2026-11-30
+OTEX,Technology,Software - Application,2026-11-30
+OVV,Energy,Oil & Gas E&P,2026-11-30
+OXY,Energy,Oil & Gas E&P,2026-11-30
+OZK,Financial Services,Banks - Regional,2026-11-30
+PAA,Energy,Oil & Gas Midstream,2026-11-30
+PAAS,Basic Materials,Gold,2026-11-30
+PAYX,Technology,Software - Application,2026-11-30
+PB,Financial Services,Banks - Regional,2026-11-30
+PBI,Industrials,Integrated Freight & Logistics,2026-11-30
+PBR,Energy,Oil & Gas Integrated,2026-11-30
+PBR-A,Energy,Oil & Gas Integrated,2026-11-30
+PCAR,Industrials,Farm & Heavy Construction Machinery,2026-11-30
+PCG,Utilities,Utilities - Regulated Electric,2026-11-30
+PEG,Utilities,Utilities - Regulated Electric,2026-11-30
+PEGA,Technology,Software - Application,2026-11-30
+PENN,Consumer Cyclical,Resorts & Casinos,2026-11-30
+PEP,Consumer Defensive,Beverages - Non-Alcoholic,2026-11-30
+PFE,Healthcare,Drug Manufacturers - General,2026-11-30
+PFG,Financial Services,Asset Management,2026-11-30
+PG,Consumer Defensive,Household & Personal Products,2026-11-30
+PGR,Financial Services,Insurance - Property & Casualty,2026-11-30
+PHM,Consumer Cyclical,Residential Construction,2026-11-30
+PLAB,Technology,Semiconductor Equipment & Materials,2026-11-30
+PLD,Real Estate,REIT - Industrial,2026-11-30
+PM,Consumer Defensive,Tobacco,2026-11-30
+PNC,Financial Services,Banks - Regional,2026-11-30
+PNFP,Financial Services,Banks - Regional,2026-11-30
+PNR,Industrials,Specialty Industrial Machinery,2026-11-30
+PNW,Utilities,Utilities - Regulated Electric,2026-11-30
+PODD,Healthcare,Medical Devices,2026-11-30
+POR,Utilities,Utilities - Regulated Electric,2026-11-30
+PPC,Consumer Defensive,Packaged Foods,2026-11-30
+PPG,Basic Materials,Specialty Chemicals,2026-11-30
+PPL,Utilities,Utilities - Regulated Electric,2026-11-30
+PRGO,Healthcare,Drug Manufacturers - Specialty & Generic,2026-11-30
+PRIM,Industrials,Engineering & Construction,2026-11-30
+PRMB,Consumer Defensive,Beverages - Non-Alcoholic,2026-11-30
+PRU,Financial Services,Insurance - Life,2026-11-30
+PSKY,Communication Services,Entertainment,2026-11-30
+PTC,Technology,Software - Application,2026-11-30
+PTEN,Energy,Oil & Gas Drilling,2026-11-30
+PTY,Financial Services,Asset Management,2026-11-30
+PUK,Financial Services,Insurance - Life,2026-11-30
+PWR,Industrials,Engineering & Construction,2026-11-30
+PZZA,Consumer Cyclical,Restaurants,2026-11-30
+QCOM,Technology,Semiconductors,2026-11-30
+QDEL,Healthcare,Medical Devices,2026-11-30
+QGEN,Healthcare,Diagnostics & Research,2026-11-30
+QMCO,Technology,Computer Hardware,2026-11-30
+RAMP,Technology,Software - Infrastructure,2026-11-30
+RBA,Industrials,Specialty Business Services,2026-11-30
+RCI,Communication Services,Telecom Services,2026-11-30
+RCL,Consumer Cyclical,Travel Services,2026-11-30
+RDN,Financial Services,Insurance - Specialty,2026-11-30
+RDY,Healthcare,Drug Manufacturers - Specialty & Generic,2026-11-30
+REG,Real Estate,REIT - Retail,2026-11-30
+RELX,Industrials,Specialty Business Services,2026-11-30
+RF,Financial Services,Banks - Regional,2026-11-30
+RGEN,Healthcare,Medical Instruments & Supplies,2026-11-30
+RHHBY,Healthcare,Drug Manufacturers - General,2026-11-30
+RHI,Industrials,Staffing & Employment Services,2026-11-30
+RIO,Basic Materials,Other Industrial Metals & Mining,2026-11-30
+RJF,Financial Services,Asset Management,2026-11-30
+RMBS,Technology,Semiconductors,2026-11-30
+RMD,Healthcare,Medical Instruments & Supplies,2026-11-30
+ROL,Consumer Cyclical,Personal Services,2026-11-30
+ROST,Consumer Cyclical,Apparel Retail,2026-11-30
+RPM,Basic Materials,Specialty Chemicals,2026-11-30
+RRC,Energy,Oil & Gas E&P,2026-11-30
+RRX,Industrials,Specialty Industrial Machinery,2026-11-30
+RSG,Industrials,Waste Management,2026-11-30
+RTO,Industrials,Specialty Business Services,2026-11-30
+RTX,Industrials,Aerospace & Defense,2026-11-30
+RVTY,Healthcare,Diagnostics & Research,2026-11-30
+RY,Financial Services,Banks - Diversified,2026-11-30
+RYAAY,Industrials,Airlines,2026-11-30
+RYCEY,Industrials,Aerospace & Defense,2026-11-30
+RYN,Real Estate,REIT - Specialty,2026-11-30
+SAN,Financial Services,Banks - Diversified,2026-11-30
+SAP,Technology,Software - Application,2026-11-30
+SBCF,Financial Services,Banks - Regional,2026-11-30
+SBH,Consumer Cyclical,Specialty Retail,2026-11-30
+SBLK,Industrials,Marine Shipping,2026-11-30
+SBRA,Real Estate,REIT - Healthcare Facilities,2026-11-30
+SBUX,Consumer Cyclical,Restaurants,2026-11-30
+SCCO,Basic Materials,Copper,2026-11-30
+SCHW,Financial Services,Capital Markets,2026-11-30
+SCI,Consumer Cyclical,Personal Services,2026-11-30
+SF,Financial Services,Capital Markets,2026-11-30
+SFL,Industrials,Marine Shipping,2026-11-30
+SFNC,Financial Services,Banks - Regional,2026-11-30
+SGI,Consumer Cyclical,"Furnishings, Fixtures & Appliances",2026-11-30
+SHEL,Energy,Oil & Gas Integrated,2026-11-30
+SHO,Real Estate,REIT - Hotel & Motel,2026-11-30
+SHOO,Consumer Cyclical,Footwear & Accessories,2026-11-30
+SHW,Basic Materials,Specialty Chemicals,2026-11-30
+SIRI,Communication Services,Entertainment,2026-11-30
+SJM,Consumer Defensive,Packaged Foods,2026-11-30
+SKM,Communication Services,Telecom Services,2026-11-30
+SLB,Energy,Oil & Gas Equipment & Services,2026-11-30
+SLGN,Consumer Cyclical,Packaging & Containers,2026-11-30
+SLM,Financial Services,Credit Services,2026-11-30
+SLS,Healthcare,Biotechnology,2026-11-30
+SM,Energy,Oil & Gas E&P,2026-11-30
+SMCI,Technology,Computer Hardware,2026-11-30
+SMFG,Financial Services,Banks - Diversified,2026-11-30
+SMTC,Technology,Semiconductors,2026-11-30
+SNEX,Financial Services,Capital Markets,2026-11-30
+SNN,Healthcare,Medical Devices,2026-11-30
+SNPS,Technology,Software - Infrastructure,2026-11-30
+SNY,Healthcare,Drug Manufacturers - General,2026-11-30
+SO,Utilities,Utilities - Regulated Electric,2026-11-30
+SON,Consumer Cyclical,Packaging & Containers,2026-11-30
+SONY,Technology,Consumer Electronics,2026-11-30
+SPG,Real Estate,REIT - Retail,2026-11-30
+SPGI,Financial Services,Financial Data & Stock Exchanges,2026-11-30
+SPYM,,,
+SRE,Utilities,Utilities - Diversified,2026-11-30
+SRPT,Healthcare,Biotechnology,2026-11-30
+SSL,Basic Materials,Specialty Chemicals,2026-11-30
+SSRM,Basic Materials,Gold,2026-11-30
+STLD,Basic Materials,Steel,2026-11-30
+STM,Technology,Semiconductors,2026-11-30
+STT,Financial Services,Asset Management,2026-11-30
+STX,Technology,Computer Hardware,2026-11-30
+STZ,Consumer Defensive,Beverages - Brewers,2026-11-30
+SU,Energy,Oil & Gas Integrated,2026-11-30
+SUI,Real Estate,REIT - Residential,2026-11-30
+SW,Consumer Cyclical,Packaging & Containers,2026-11-30
+SWK,Industrials,Tools & Accessories,2026-11-30
+SWKS,Technology,Semiconductors,2026-11-30
+SYK,Healthcare,Medical Devices,2026-11-30
+SYY,Consumer Defensive,Food Distribution,2026-11-30
+T,Communication Services,Telecom Services,2026-11-30
+TAC,Utilities,Utilities - Independent Power Producers,2026-11-30
+TAP,Consumer Defensive,Beverages - Brewers,2026-11-30
+TCOM,Consumer Cyclical,Travel Services,2026-11-30
+TD,Financial Services,Banks - Diversified,2026-11-30
+TDC,Technology,Software - Infrastructure,2026-11-30
+TDS,Communication Services,Telecom Services,2026-11-30
+TECH,Healthcare,Biotechnology,2026-11-30
+TECK,Basic Materials,Copper,2026-11-30
+TEL,Technology,Electronic Components,2026-11-30
+TER,Technology,Semiconductor Equipment & Materials,2026-11-30
+TEVA,Healthcare,Drug Manufacturers - Specialty & Generic,2026-11-30
+TEX,Industrials,Farm & Heavy Construction Machinery,2026-11-30
+TFC,Financial Services,Banks - Regional,2026-11-30
+TGT,Consumer Defensive,Discount Stores,2026-11-30
+THC,Healthcare,Medical Care Facilities,2026-11-30
+TJX,Consumer Cyclical,Apparel Retail,2026-11-30
+TKO,Communication Services,Entertainment,2026-11-30
+TMO,Healthcare,Diagnostics & Research,2026-11-30
+TMUS,Communication Services,Telecom Services,2026-11-30
+TPR,Consumer Cyclical,Luxury Goods,2026-11-30
+TREX,Industrials,Building Products & Equipment,2026-11-30
+TRI,Industrials,Specialty Business Services,2026-11-30
+TRMB,Technology,Scientific & Technical Instruments,2026-11-30
+TROW,Financial Services,Asset Management,2026-11-30
+TRP,Energy,Oil & Gas Midstream,2026-11-30
+TRV,Financial Services,Insurance - Property & Casualty,2026-11-30
+TS,Energy,Oil & Gas Equipment & Services,2026-11-30
+TSCO,Consumer Cyclical,Specialty Retail,2026-11-30
+TSEM,Technology,Semiconductors,2026-11-30
+TSM,Technology,Semiconductors,2026-11-30
+TSN,Consumer Defensive,Farm Products,2026-11-30
+TT,Industrials,Building Products & Equipment,2026-11-30
+TTE,Energy,Oil & Gas Integrated,2026-11-30
+TTEK,Industrials,Engineering & Construction,2026-11-30
+TTMI,Technology,Electronic Components,2026-11-30
+TTWO,Communication Services,Electronic Gaming & Multimedia,2026-11-30
+TXN,Technology,Semiconductors,2026-11-30
+TXNM,Utilities,Utilities - Regulated Electric,2026-11-30
+TXT,Industrials,Aerospace & Defense,2026-11-30
+UAL,Industrials,Airlines,2026-11-30
+UBS,Financial Services,Banks - Diversified,2026-11-30
+UCTT,Technology,Semiconductor Equipment & Materials,2026-11-30
+UDR,Real Estate,REIT - Residential,2026-11-30
+UEC,Energy,Uranium,2026-11-30
+UGI,Utilities,Utilities - Regulated Gas,2026-11-30
+UL,Consumer Defensive,Household & Personal Products,2026-11-30
+UMC,Technology,Semiconductors,2026-11-30
+UNH,Healthcare,Healthcare Plans,2026-11-30
+UNM,Financial Services,Insurance - Life,2026-11-30
+UNP,Industrials,Railroads,2026-11-30
+UPS,Industrials,Integrated Freight & Logistics,2026-11-30
+URBN,Consumer Cyclical,Apparel Retail,2026-11-30
+USB,Financial Services,Banks - Regional,2026-11-30
+UTI,Consumer Defensive,Education & Training Services,2026-11-30
+UUUU,Energy,Uranium,2026-11-30
+V,Financial Services,Credit Services,2026-11-30
+VALE,Basic Materials,Other Industrial Metals & Mining,2026-11-30
+VFC,Consumer Cyclical,Apparel Manufacturing,2026-11-30
+VIAV,Technology,Communication Equipment,2026-11-30
+VIV,Communication Services,Telecom Services,2026-11-30
+VLO,Energy,Oil & Gas Refining & Marketing,2026-11-30
+VLY,Financial Services,Banks - Regional,2026-11-30
+VMC,Basic Materials,Building Materials,2026-11-30
+VMRK,Real Estate,REIT - Residential,2026-11-30
+VNO,Real Estate,REIT - Office,2026-11-30
+VOD,Communication Services,Telecom Services,2026-11-30
+VRTX,Healthcare,Biotechnology,2026-11-30
+VSAT,Technology,Communication Equipment,2026-11-30
+VSH,Technology,Electronic Components,2026-11-30
+VTR,Real Estate,REIT - Healthcare Facilities,2026-11-30
+VTRS,Healthcare,Drug Manufacturers - Specialty & Generic,2026-11-30
+VZ,Communication Services,Telecom Services,2026-11-30
+WAL,Financial Services,Banks - Regional,2026-11-30
+WBD,Communication Services,Entertainment,2026-11-30
+WCN,Industrials,Waste Management,2026-11-30
+WDC,Technology,Computer Hardware,2026-11-30
+WEC,Utilities,Utilities - Regulated Electric,2026-11-30
+WELL,Real Estate,REIT - Healthcare Facilities,2026-11-30
+WERN,Industrials,Trucking,2026-11-30
+WFC,Financial Services,Banks - Diversified,2026-11-30
+WHR,Consumer Cyclical,"Furnishings, Fixtures & Appliances",2026-11-30
+WKC,Energy,Oil & Gas Refining & Marketing,2026-11-30
+WLK,Basic Materials,Specialty Chemicals,2026-11-30
+WM,Industrials,Waste Management,2026-11-30
+WMB,Energy,Oil & Gas Midstream,2026-11-30
+WMT,Consumer Defensive,Discount Stores,2026-11-30
+WNC,Industrials,Farm & Heavy Construction Machinery,2026-11-30
+WPC,Real Estate,REIT - Diversified,2026-11-30
+WPM,Basic Materials,Gold,2026-11-30
+WRB,Financial Services,Insurance - Property & Casualty,2026-11-30
+WSBC,Financial Services,Banks - Regional,2026-11-30
+WSM,Consumer Cyclical,Specialty Retail,2026-11-30
+WT,Financial Services,Asset Management,2026-11-30
+WTRG,Utilities,Utilities - Regulated Water,2026-11-30
+WULF,Financial Services,Capital Markets,2026-11-30
+WY,Real Estate,REIT - Specialty,2026-11-30
+WYNN,Consumer Cyclical,Resorts & Casinos,2026-11-30
+XEL,Utilities,Utilities - Regulated Electric,2026-11-30
+XOM,Energy,Oil & Gas Integrated,2026-11-30
+XPO,Industrials,Trucking,2026-11-30
+YPF,Energy,Oil & Gas Integrated,2026-11-30
+YUM,Consumer Cyclical,Restaurants,2026-11-30
+ZBH,Healthcare,Medical Devices,2026-11-30
+ZION,Financial Services,Banks - Regional,2026-11-30

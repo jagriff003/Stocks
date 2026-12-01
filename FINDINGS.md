@@ -2498,6 +2498,150 @@ the candidate, not smart money.
 
 ---
 
+## Why did it pull back? Peers and news both make Track J worse; a sector cap is the instrument that diversifies
+
+**Measured 2026-11-30.** `scripts/analyze_peer_pullback.py`, terms in
+`momentum/peers.py`, tests in `tests/test_peers.py`. TODO 0n #3 and #1, plus
+the 0e sector cap. Prompted by a pairs-trading idea (Coke/Pepsi: buy the
+laggard of a pair and wait for it to catch up), together with James's wish to
+stop the book loading up on one industry: five of the 2026-10-13 sleeve's
+eight names were semiconductors or storage.
+
+**The hypotheses, fixed before the run.**
+- **#3:** measure the 3-month pullback against each name's 20 most-correlated
+  peers (trailing 252 days, refreshed every 21 sessions, causal), not against
+  the whole pool. The literature (Da, Liu & Schaumburg 2014; Chen et al. 2019)
+  says the stock-specific part of a move reverts and the group part continues.
+- **#1:** penalize a pullback that came with a market-adjusted down-gap on
+  ≥2x volume ("news"), since news-driven moves are said to persist.
+- **0e:** at most N names per Yahoo sector per sleeve.
+
+Weights were ±1, the same convention as the live score. Nothing was fitted.
+
+**Checks pass.**
+- The base arm reproduces `trackj_portfolio_performance.csv` to 1e-16 over
+  3,797 days.
+- The peer score with zero peer return equals the live score exactly.
+- The cap walk with a non-binding cap reproduces production's selections on
+  all 395 rotation dates.
+- Peer and news terms are unchanged under truncation.
+- Peer sets match a brute-force correlation ranking.
+
+Check 2 surfaced a production quirk: the live score carries
+`0 x z(strength_t)`, so it is NaN wherever `strength_t` is. That is 87 cells
+across the record, and harmless.
+
+### Stage 1: information. Every variant ranks worse than the live score
+
+Paired IC difference vs the live score on the same day, 579 names per date:
+
+| arm | 21d | 42d | 63d | half 1 (to 2018-10) | half 2 |
+|---|---|---|---|---|---|
+| P3 peer-residual pullback | -0.0029 | -0.0046 | -0.0037 | slightly + | − |
+| P3b residual + peer momentum | -0.0054 | -0.0085 | -0.0037 | + | − |
+| N1 news penalty | -0.0050 | -0.0082 | -0.0091 | − | − |
+| P3 + N1 | -0.0073 | -0.0111 | -0.0112 | − | − |
+
+Nothing clears |t| = 2. Removing the ex-post biggest winners leaves P3's gap
+unchanged (-0.0046 → -0.0053 / -0.0050), so the result is not hindsight.
+
+**The peer part has no stable sign.** Conditional on the live score it looked
+like momentum before 2018 and like reversal after.
+
+**News points the wrong way.** Inside the live score's top decile, forward
+42-day return was:
+- +3.68% for names whose largest gap was ≥3 sd
+- +2.77% for gaps of 0-3 sd
+- +2.36% with no gap
+
+Bigger shocks recovered *more*. Two cautions on reading that:
+- A 63-day window almost always holds an earnings date, so "no news" is 20% of
+  names and the proxy really measures the size of the earnings reaction.
+- Survivorship can manufacture exactly this pattern: gap-downs that kept
+  falling into delisting are not in a pool built from today's survivors.
+
+This is a lead, not a finding, and the sign was not flipped to chase it.
+
+### Stage 2: portfolio, the live configuration across 10 rotation phases
+
+Configuration: 4 sleeves, the biweekly calendar, the 0.70 correlation filter,
+per-name costs. Phases are five weekdays times two anchor weeks.
+
+| arm | CAGR | dCAGR | phases won | Sharpe | MaxDD | sleeves ≥50% one sector | book semis, worst |
+|---|---|---|---|---|---|---|---|
+| **base (live)** | 19.33% | — | — | 0.64 | -42.3% | 24% | 31% |
+| P3 resid | 14.56% | -4.98pp | 0/10 | 0.44 | -35.0% | 32% | 50% |
+| P3b resid + peer mom | 13.12% | -6.14pp | 0/10 | 0.38 | -33.9% | 51% | 72% |
+| N1 news | 12.73% | -6.58pp | 0/10 | 0.40 | -36.7% | 17% | 28% |
+| P3 + N1 | 12.68% | -6.30pp | 0/10 | 0.41 | -35.0% | 22% | 38% |
+| cap 1 per sector | 17.83% | -1.44pp | 1/10 | 0.63 | -34.7% | 0% | 13% |
+| **cap 2** | **20.12%** | **+1.34pp** | 8/10 | **0.69** | -38.6% | 0% | 22% |
+| **cap 3** | **19.97%** | **+0.71pp** | **10/10** | 0.67 | -40.5% | 0% | 27% |
+| cap 4 | 19.69% | +0.36pp | 10/10 | 0.65 | -42.5% | 24% | 31% |
+| P3 cap 3 | 14.27% | -4.84pp | 0/10 | 0.44 | -34.6% | 0% | 36% |
+
+**The peer and news arms lose 5-6.6pp in every phase.** Rejected.
+
+**The surprise: peer-relative scoring makes the book *more* concentrated, not
+less.** The raw 3-month return Track J penalizes includes the group's own
+run-up, so the live score already leans against a sector that has run hot.
+Take the group part out (P3) and that brake is gone. Reward the group part
+(P3b) and the book chases hot sectors: the worst semiconductor share rises
+from 31% to 72%. The pairs premise, that the group part continues, does not
+hold here at a 3-month horizon. The group part is better leaned against, and
+Track J's raw pullback already does that.
+
+**The sector cap is the instrument that diversifies.** Caps 2-4 all improve
+CAGR and Sharpe. Cap 1 is too tight. The shape is a ridge at 2-3, not a lone
+spike.
+
+What it is worth, per calendar 6-month window (mean across phases, so windows
+are not pooled):
+
+| cap | mean excess | t | before 2019 | 2019 on | excluding best 3 windows |
+|---|---|---|---|---|---|
+| 2 | +0.48% | 1.30 | +1.02% (t 2.29) | +0.01% | +0.04% |
+| 3 | +0.34% | 1.95 | +0.48% (t 2.19) | +0.21% (t 0.81) | +0.10% |
+| 4 | +0.16% | 2.51 | +0.19% | +0.13% | +0.08% |
+
+The best windows are 2016H1 (the all-miners book), 2020H2 and 2026H2 (the
+current semiconductor reversal). **The cap is insurance:** it pays in the
+concentration episodes and costs about nothing otherwise. Read it as a free
+diversifier, not a return source.
+
+Caveats:
+- Sector labels are today's, applied historically. Sector membership rarely
+  changes, but this is mild look-ahead.
+- Nine arms plus a four-point sweep were run on one history (TODO 7).
+
+**Decided 2026-11-30 (James): cap 3, phased in.** It applies from the
+2026-12-08 rotation, and each sleeve picks it up only when it next rotates.
+Nothing is rebalanced off-cycle, and the cap is fully in force after the
+2027-01-19 rotation. Cap 2 was the alternative: it has the higher median CAGR,
+but its gain sits before 2019.
+
+Implementation: `CorrelationConfig.sector_cap` / `sector_cap_from`, applied in
+`select_diversified`. It was validated three ways before adoption:
+- The production walk matched the study's validated cap walk on 1,266 dates
+  (2011–2026, every third session), at both cap 2 and cap 3, with 0
+  mismatches.
+- `run_live_trackj.py --sector-cap 0` reproduces the previous live series
+  exactly (gap 0.0 over 3,797 days). With the cap it gives 20.47% CAGR, the
+  study's cap-3 live phase to the basis point.
+- With the cap phased in, the four held sleeves are re-derived unchanged.
+
+The first capped rotation replaces sleeve 1 (bought 2026-10-13: UMC, WDC,
+KLIC, TSEM, AMAT, all Technology, plus three others), the most concentrated
+sleeve in the book.
+
+The labels are kept current by `momentum/sectors.py`; the procedure is in
+RUNBOOK part 6, "Sector labels". Every run fetches new names and re-fetches up
+to 60 labels older than 90 days, logs reclassifications and freezes each
+session's labels in `snapshots/sectors/`. Those snapshots also start the
+point-in-time sector record whose absence is a caveat above.
+
+---
+
 ## Open questions
 
 1. **`velocity_window=5` is an in-sample choice.** Walk-forward proved re-tuning

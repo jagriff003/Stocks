@@ -64,6 +64,12 @@ part 6.
   trade at **Wednesday's open**. Only one Track J sleeve (a quarter of the book)
   trades per rotation. Production prints its own next rotation date; it is
   anchored to the same Tuesdays.
+- **Sector cap.** At most 3 names per Yahoo sector in a sleeve (adopted
+  2026-11-30). It is **phased in**: it applies from the 2026-12-08 rotation, and
+  each sleeve picks it up only when it next rotates — sleeves already held are
+  never rebalanced to fit it. Fully in force after the 2027-01-19 rotation. The
+  Track J printout marks each sleeve "sector cap applied" or "bought before the
+  sector cap".
 - **Account.** Tax-advantaged, so K-1s and the collectibles rate do not bind.
   Compliance: nothing data-center related, enforced by `restricted.csv`.
 - **Nothing here trades for you.** Every script prints; you place the orders.
@@ -108,6 +114,10 @@ Then:
 5. **Check the exit codes.** `0` clean; `2` printed but something was skipped
    or is stale — read the block at the end before trusting it; anything else is
    a failure. Part 5 has the fixes.
+   Then read Track J's **`=== SECTOR LABELS ===`** block (part 6, "Sector
+   labels"). A `RECLASSIFIED` line is information. An `UNLABELLED` name among
+   what the sleeve would buy makes the run exit `2`, because that name was
+   never checked against the cap.
 6. **Read the combined report** (part 3) and **decide** (part 4).
 7. **Trade at Wednesday's open.** Only the rotating Track J sleeve, plus any
    Track K change you chose to act on.
@@ -118,11 +128,12 @@ Then:
    ```
    The combined report already logged its recommendation when it ran; this
    fills in your action against that row. `--show` prints the recent log.
-9. **Commit the record** (the pool and config snapshots are source, not output
-   — they only have value if they accumulate). The decision log is personal and
-   git-ignored; it stays in the folder, which is backed up:
+9. **Commit the record** (the pool, config and sector snapshots and the sector
+   labels are source, not output — they only have value if they accumulate).
+   The decision log is personal and git-ignored; it stays in the folder, which
+   is backed up:
    ```powershell
-   git add snapshots data/market; git commit -m "Rotation 2026-09-29"
+   git add snapshots data/market sector_*.csv; git commit -m "Rotation 2026-09-29"
    ```
 
 ### Remotely (Remote Control, e.g. from the UK)
@@ -194,8 +205,16 @@ Both exit 2 when something needs a look (part 5). Commit `data/` afterwards.
 
 ### Quarterly
 
-`& $py scripts\screen_universe.py` — the production universe re-screen, as
-before.
+```powershell
+& $py scripts\screen_universe.py                       # the production universe re-screen, as before
+& $py scripts\fetch_industries.py --max-age-days 0     # re-check every sector label (~7 minutes)
+git add sector_*.csv; git commit -m "Quarterly sector label sweep"
+```
+
+Run the label sweep **after any Track J pool rebuild** too (without
+`--max-age-days 0` it fetches only new and stale names). Track J's own runs
+would get there, but they fetch at most 60 stale labels per run; the sweep
+does it all at once.
 
 ---
 
@@ -345,9 +364,47 @@ the log answers whether discretion helped — which nothing else in this repo ca
 | `private/Rebalance.xlsx` | the two-IRA rebalance workbook; Target filled by the combined report | **no — account data** |
 | `data/longhistory/` | 1926– research panel (built) and raw vintages (`raw/`, never deleted) | panel yes, raw no |
 | `snapshots/pool/`, `snapshots/config/` | point-in-time pool and config per Track J run — the only thing that can ever settle survivorship | **yes — commit them** |
+| `sector_labels.csv` | Yahoo sector and industry per pool name, with the date fetched; what the sector cap reads | **yes** — a reclassification shows as a diff |
+| `sector_overrides.csv` | labels you enter by hand for names Yahoo cannot classify | **yes** |
+| `sector_changes.csv` | every sector or industry change the refresh has seen | **yes** |
+| `snapshots/sectors/` | the labels in force for each Track J session | **yes — commit them** |
 | `live/trackj_book.json` | Track J's books for the combined report | no (regenerated) |
 | `charts/` | `--save-charts` and combined-report charts, dated | no |
 | `FINDINGS.md` / `TODO.md` | what was measured / what is open | yes |
+
+### Sector labels
+
+The sector cap is only as good as its labels, so Track J keeps them current
+on every run. Its `=== SECTOR LABELS ===` block reports what it did:
+
+- **New pool names are always fetched.** A name with no label is uncapped, so
+  none is left waiting.
+- **Labels older than 90 days are re-fetched.** At most 60 per run, starting
+  with the names nearest the top of the ranking. `--label-max-age` and
+  `--label-refresh-limit` change both numbers.
+- **`RECLASSIFIED X: old -> new`** means Yahoo moved a name. It is logged to
+  `sector_changes.csv`. No action is needed: the cap uses the new label from
+  this run on. Sleeves already bought keep the labels they were chosen with,
+  because each session's labels are frozen in `snapshots/sectors/` and a past
+  rotation is always re-derived from its own snapshot.
+- **`UNLABELLED (uncapped): ...`** means Yahoo has no sector for the name. That
+  is usually a new ticker or a fund. Look the name up and add a row to
+  `sector_overrides.csv` (symbol, sector, industry, note), using **Yahoo's**
+  sector names: Basic Materials, Communication Services, Consumer Cyclical,
+  Consumer Defensive, Energy, Financial Services, Healthcare, Industrials, Real
+  Estate, Technology, Utilities. Schwab and S&P use GICS names, which differ:
+  - GICS "Information Technology" is Yahoo "Technology";
+  - GICS "Financials" is Yahoo "Financial Services";
+  - GICS "Consumer Discretionary" and "Consumer Staples" are Yahoo "Cyclical"
+    and "Defensive";
+  - GICS "Materials" is Yahoo "Basic Materials".
+
+  The run refuses a sector name outside Yahoo's list. An override is never
+  re-fetched; delete its row to hand the name back to Yahoo.
+- **A failed lookup never erases a label.** The name simply stays stale and is
+  retried on the next run.
+
+If Yahoo is unreachable, the run uses the stored labels and exits `2`.
 
 ### When to run on a rebalance day
 

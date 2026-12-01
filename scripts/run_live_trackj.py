@@ -98,7 +98,12 @@ from scripts.run_live import (CONTEXT_SERIES, Degradations, build_context,
 POOL_FILE = "random_pool.csv"
 
 
-def build_config(top_n: int, hold: int):
+SECTOR_CAP = 3
+SECTOR_CAP_FROM = "2026-12-08"
+
+
+def build_config(top_n: int, hold: int, sector_cap=SECTOR_CAP,
+                 sector_cap_from=SECTOR_CAP_FROM):
     """
     The Track J production configuration, as decided 2026-09-20.
 
@@ -106,6 +111,11 @@ def build_config(top_n: int, hold: int):
       vix=None            the overlay costs 3.4pp CAGR on this score
       top_n=8             plateau rather than peak on the parameter grid
       correlation         absolute 0.70, every rebalance (swept 0.60-0.80)
+      sector_cap=3        at most 3 names per Yahoo sector per sleeve, decided
+                          2026-11-30 (FINDINGS "Why did it pull back?").  Phased
+                          in from the 2026-12-08 rotation: sleeves bought before
+                          then are left as they are and pick the cap up as each
+                          one rotates, so it is fully in force after 2027-01-19.
 
     `hold_days` survives only for the eligibility gate inside
     `_PortfolioBuilder`; the live rotation is driven by the calendar in
@@ -123,7 +133,9 @@ def build_config(top_n: int, hold: int):
     # Sharpe, drawdown and Calmar at unchanged turnover.
     return replace(cfg, correlation=replace(
         cfg.correlation, enabled=True, apply_above_vix=None,
-        method="absolute", max_correlation=0.70))
+        method="absolute", max_correlation=0.70,
+        sector_cap=sector_cap or None,
+        sector_cap_from=sector_cap_from if sector_cap else None))
 
 
 def main() -> int:
@@ -165,6 +177,18 @@ def main() -> int:
     p.add_argument("--show-rebalances", type=int, default=20)
     p.add_argument("--corr-window", type=int, default=50)
     p.add_argument("--corr-threshold", type=float, default=0.70)
+    p.add_argument("--sector-cap", type=int, default=SECTOR_CAP,
+                   help="max names per sector per sleeve; 0 = off")
+    p.add_argument("--sector-cap-from", default=SECTOR_CAP_FROM,
+                   help="first rotation the cap applies to; earlier sleeves "
+                        "are reproduced uncapped, as they were bought")
+    p.add_argument("--label-max-age", type=int, default=90,
+                   help="re-fetch sector labels older than this many days")
+    p.add_argument("--label-refresh-limit", type=int, default=60,
+                   help="max stale labels re-fetched per run (new names are "
+                        "always fetched)")
+    p.add_argument("--no-label-refresh", action="store_true",
+                   help="use the stored labels without any lookups")
     args = p.parse_args()
 
     if args.save_charts and not args.show:
@@ -172,7 +196,8 @@ def main() -> int:
         matplotlib.use("Agg")
 
     degraded = Degradations()
-    cfg = build_config(args.top_n, args.hold)
+    cfg = build_config(args.top_n, args.hold, args.sector_cap,
+                       args.sector_cap_from)
     rcfg = ReversalConfig()
     lcfg = LiquidityConfig(account_notional=args.account)
     defensive = set(defensive_symbols())
@@ -182,7 +207,10 @@ def main() -> int:
     print("TRACK J — PULLBACK MODEL — LIVE BOOK")
     print(f"Run {datetime.now():%Y-%m-%d %H:%M:%S}   as-of {today}")
     print(f"score pullback = z(-flip) + z(range_pos)   top_n {cfg.top_n}   "
-          f"hold {cfg.hold_days}d   overlay off")
+          f"hold {cfg.hold_days}d   overlay off   "
+          + (f"sector cap {cfg.correlation.sector_cap} from "
+             f"{cfg.correlation.sector_cap_from}"
+             if cfg.correlation.sector_cap else "sector cap OFF"))
     print("=" * 100)
     print("\n*** CANDIDATE MODEL — NOT THE PRODUCTION BOOK. ***")
     print("*** `python scripts/run_live.py` is the model currently traded. ***")
@@ -263,6 +291,56 @@ def main() -> int:
                   f"{adv_now.get(n, float('nan'))/1e6:>11.0f}"
                   f"{slip_now.get(n, float('nan')):>9.1f}")
 
+    # --- sector labels: keep current, freeze per session ---
+    #
+    # The cap is only as good as its labels (momentum/sectors.py).  Every run
+    # fetches any pool name with no label and re-fetches the stalest, nearest-
+    # to-buying first; every reclassification is logged and printed.  The
+    # labels in force are then frozen for this session, so a sleeve chosen
+    # today is re-derived with today's labels on every later run.
+    from momentum import sectors as seclab
+    print("\n=== SECTOR LABELS ===")
+    labelled = [c for c in prices.close.columns if c not in defensive]
+    if not args.no_label_refresh:
+        try:
+            import warnings
+            warnings.filterwarnings("ignore", module="yfinance")
+            priority = list(score_now.dropna().sort_values(ascending=False)
+                            .index[:60])
+            rep = seclab.refresh(labelled, today,
+                                 max_age_days=args.label_max_age,
+                                 limit=args.label_refresh_limit,
+                                 priority=priority)
+            for line in rep.lines(args.label_max_age):
+                print("  " + line)
+            tried = len(rep.fetched) + len(rep.failed)
+            if tried >= 5 and len(rep.failed) >= tried / 2:
+                # Lookups fail one at a time without raising; most of them
+                # failing means Yahoo is down, not that the names are odd.
+                degraded.note("sector labels", RuntimeError(
+                    f"{len(rep.failed)} of {tried} label lookups failed"))
+            if rep.still_stale > len(labelled) // 2:
+                print(f"  Most labels are older than {args.label_max_age}d: "
+                      f"run `python scripts/fetch_industries.py` for a full sweep.")
+        except Exception as exc:
+            print("  *** label refresh failed: %s: %s -- using stored labels ***"
+                  % (type(exc).__name__, exc))
+            degraded.note("sector labels", exc)
+    label_df = seclab.effective_labels()      # Yahoo + sector_overrides.csv
+    current_sectors = seclab.sector_map(label_df)
+    current_industries = seclab.industry_map(label_df)
+    if args.as_of or args.no_snapshot:
+        print("  (no label snapshot: --as-of / --no-snapshot run)")
+    else:
+        lp = seclab.snapshot(label_df, labelled, session)
+        print(f"  Labels frozen for session {session:%Y-%m-%d}: {lp.name}")
+    history = seclab.LabelHistory(current_sectors)
+    unlabelled_tradable = [c for c in labelled if tmask.loc[session].get(c, False)
+                           and c not in current_sectors]
+    if unlabelled_tradable:
+        print(f"  {len(unlabelled_tradable)} tradable names have no sector "
+              f"(uncapped): {', '.join(unlabelled_tradable[:12])}")
+
     # --- the rotation calendar ---
     #
     # Calendar, not session count. `hold_days=40` was chosen because 40
@@ -289,7 +367,24 @@ def main() -> int:
         correlation_config=cfg.correlation, graduated_config=cfg.graduated_vix,
         exit_config=None, close=prices.close, rank_offset=cfg.rank_offset,
         rank_offset_scope=cfg.rank_offset_scope,
-        monitor_symbols=cfg.monitor_symbols)
+        monitor_symbols=cfg.monitor_symbols, sector_labels=history)
+    # The backtest describes the configuration being traded once phase-in is
+    # complete: the cap on every date, with today's labels (a known caveat --
+    # labels are not point-in-time before 2026-11-30).  The live builder above
+    # reproduces the sleeves actually held, uncapped before the phase-in date.
+    sim_builder = _PortfolioBuilder(
+        scored, price_columns=list(prices.close.columns),
+        top_n=cfg.top_n, min_data_days=cfg.min_data_days,
+        hold_days=cfg.hold_days, vix_data=prices.vix, vix_config=cfg.vix,
+        base_composite_scores=None,
+        velocity_config=cfg.velocity,
+        correlation_config=replace(cfg.correlation, sector_cap_from=None),
+        graduated_config=cfg.graduated_vix,
+        exit_config=None, close=prices.close, rank_offset=cfg.rank_offset,
+        rank_offset_scope=cfg.rank_offset_scope,
+        monitor_symbols=cfg.monitor_symbols, sector_labels=current_sectors)
+    if builder.rolling_corr is not None:
+        sim_builder.rolling_corr = builder.rolling_corr   # one cache
 
     sleeve_books = {}
     for j in sorted(sleeves):
@@ -320,7 +415,7 @@ def main() -> int:
         mine = [d for d in rot if assign[d] == j]
         picks = {}
         for d in mine:
-            rec = builder.select_on(d)
+            rec = sim_builder.select_on(d)
             if rec:
                 picks[d] = list(rec["Selected_Stocks"])
         if not picks:
@@ -349,6 +444,9 @@ def main() -> int:
           f"{args.every_weeks} weeks on a Tuesday.")
     print("  Levels are inflated by survivorship (TODO 0d) and by the fact that")
     print("  this configuration was selected on the full sample. Read deltas.")
+    if cfg.correlation.sector_cap:
+        print(f"  Simulated with the sector cap ({cfg.correlation.sector_cap}) on "
+              f"EVERY date, using today's labels.")
     rows = [
         ("CAGR", "%10.2f%%" % (100 * m["cagr"]), "^ higher",
          "tranched, so this is near the phase MEDIAN rather than one draw"),
@@ -425,13 +523,18 @@ def main() -> int:
         print("  NOTE: the 0.70 cap is applied WITHIN a sleeve. Across sleeves")
         print("  a correlated pair can reappear, which is the price of")
         print("  staggering and is not a defect.")
-        secs = pd.read_csv(REPO_ROOT / POOL_FILE).set_index("symbol")["sector"]
-        mix = pd.Series([secs.get(h) for h in held]).dropna().value_counts()
+        # Weighted by sleeve-slots, which is how the capital is actually spread.
+        slots = [n for names in sleeve_books.values() for n in names]
+        mix = pd.Series([current_sectors.get(h, "(unlabelled)")
+                         for h in slots]).value_counts()
         if len(mix):
-            print("  Sector mix of the combined book:")
+            print("  Sector mix of the combined book (sleeve-slots):")
             for sec, n in mix.items():
-                flag = "   <-- MAJORITY" if n / len(held) >= 0.5 else ""
-                print("    %-26s%d/%d%s" % (sec, n, len(held), flag))
+                flag = "   <-- MAJORITY" if n / len(slots) >= 0.5 else ""
+                print("    %-26s%2d/%d%s" % (sec, n, len(slots), flag))
+            semis = sum(current_industries.get(h) in seclab.SEMI_INDUSTRIES
+                        for h in slots)
+            print("    of which semiconductors    %2d/%d" % (semis, len(slots)))
     except Exception as exc:
         print("  (correlation skipped: %s: %s)" % (type(exc).__name__, exc))
         degraded.note("correlation", exc)
@@ -492,6 +595,16 @@ def main() -> int:
         print(f"    sleeve {j}: selected {sleeves[j]:%Y-%m-%d} "
               f"({age} sessions ago){marker}")
         print(f"              {', '.join(sleeve_books[j]) or '(empty)'}")
+        cap = cfg.correlation.sector_cap
+        if cap:
+            top = pd.Series([current_sectors.get(n, "(unlabelled)")
+                             for n in sleeve_books[j]]).value_counts()
+            capped_sleeve = builder.sectors_on(sleeves[j]) is not None
+            note = ("sector cap applied" if capped_sleeve
+                    else "bought before the sector cap; left as is until it rotates")
+            if len(top) and top.iloc[0] > cap:
+                note += f" -- holds {top.iloc[0]} {top.index[0]}"
+            print(f"              [{note}]")
 
     print(f"\n  COMBINED BOOK — {len(held)} names, "
           f"{args.tranches * cfg.top_n} sleeve-slots")
@@ -535,36 +648,64 @@ def main() -> int:
     ranked_now = score_now.dropna().sort_values(ascending=False)
     raw_top = list(ranked_now.head(cfg.top_n).index)
 
-    fresh, rejected = raw_top, []
+    fresh, rejected, capped_out = raw_top, [], []
+    # The cap applies if the sleeve this would become is on or after the
+    # phase-in date; the labels are the ones just frozen for this session.
+    set2_sectors = builder.sectors_on(nxt_date if nxt_date is not None
+                                      else session)
+    if set2_sectors is not None:
+        set2_sectors = history.at(session)
     if cfg.correlation is not None and cfg.correlation.enabled:
         try:
-            rc = RollingCorrelation(prices.close, cfg.correlation.window)
+            rc = builder.rolling_corr or RollingCorrelation(
+                prices.close, cfg.correlation.window)
             # Exactly what the rotation passes: with the VIX overlay off the
             # builder exempts nothing but `exempt_symbols`.  This used to pass
             # the defensive sleeve, so on a day IAU/SHY/TLT ranked high SET 2
             # could show a book the rotation would not buy (fixed 2026-09-23).
             trace = select_diversified(ranked_now, rc.at(session),
                                        cfg.correlation, cfg.top_n,
-                                       exempt=list(cfg.correlation.exempt_symbols))
+                                       exempt=list(cfg.correlation.exempt_symbols),
+                                       sectors=set2_sectors)
             fresh = list(trace.selected)
             rejected = list(trace.rejected)
+            capped_out = list(trace.capped)
         except Exception as exc:
             print("  (diversified selection unavailable: %s: %s)"
                   % (type(exc).__name__, exc))
             degraded.note("fresh selection", exc)
 
-    show(fresh, "what it would BUY today (rank order, after the %s filter)"
+    show(fresh, "what it would BUY today (rank order, after the %s filter%s)"
                 % ("absolute %.2f" % cfg.correlation.max_correlation
-                   if cfg.correlation is not None else "no"))
+                   if cfg.correlation is not None else "no",
+                   " and the sector cap of %d" % cfg.correlation.sector_cap
+                   if set2_sectors is not None else ""))
+    if cfg.correlation.sector_cap and set2_sectors is None:
+        print("    (the next rotation is before %s: no sector cap)"
+              % cfg.correlation.sector_cap_from)
+    if set2_sectors is not None:
+        fresh_mix = pd.Series([set2_sectors.get(n, "(unlabelled)")
+                               for n in fresh]).value_counts()
+        print("    sectors: " + ", ".join(f"{k} {v}" for k, v in fresh_mix.items()))
+        unl = [n for n in fresh if n not in set2_sectors]
+        if unl:
+            print("    *** UNLABELLED, so uncapped: %s ***" % ", ".join(unl))
+            degraded.note("sector labels",
+                          RuntimeError(f"unlabelled pick(s) {unl}"))
 
     skipped = [s for s in raw_top if s not in fresh]
     if skipped:
         print("\n    raw top %d by score: %s" % (cfg.top_n, ", ".join(raw_top)))
-        print("    rejected for redundancy: %s" % ", ".join(skipped))
+        print("    passed over: %s" % ", ".join(skipped))
     if rejected:
         print("\n    why each was skipped (correlation with a name already taken):")
         for sym, against, rho in rejected[:10]:
             print("      %-8s vs %-8s  rho %.2f" % (sym, against, rho))
+    if capped_out:
+        print("\n    skipped because the sector was full (%d per sleeve):"
+              % cfg.correlation.sector_cap)
+        for sym, sec in capped_out[:10]:
+            print("      %-8s %s" % (sym, sec))
 
     overlap = set(held) & set(fresh)
     print(f"\n  Overlap with the aligned book: {len(overlap)} of {len(held)}"
@@ -590,6 +731,9 @@ def main() -> int:
             "signal_session": f"{session:%Y-%m-%d}",
             "anchor": args.anchor, "every_weeks": args.every_weeks,
             "tranches": args.tranches, "top_n": cfg.top_n, "slots": total_slots,
+            "sector_cap": {"cap": cfg.correlation.sector_cap,
+                           "from": cfg.correlation.sector_cap_from,
+                           "next_rotation_capped": set2_sectors is not None},
             "last_rotation": {
                 "date": f"{last_rot:%Y-%m-%d}" if last_rot is not None else None,
                 "sleeve": rotated,

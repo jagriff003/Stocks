@@ -20,6 +20,14 @@ live/
 # are source rather than output and must show up in diffs.
 !snapshots/pool/*.csv
 
+# Sector labels drive the Track J sector cap (adopted 2026-11-30).  A label
+# change can change a selection, so the store, its change log and the per-
+# session snapshots are source: a reclassification must show up as a diff.
+!sector_labels.csv
+!sector_changes.csv
+!sector_overrides.csv
+!snapshots/sectors/*.csv
+
 # Compliance list must be tracked: changes to it have to show in a diff.
 !restricted.csv
 

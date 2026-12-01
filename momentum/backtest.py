@@ -96,8 +96,14 @@ class _PortfolioBuilder:
                  close: Optional[pd.DataFrame] = None,
                  rank_offset: int = 0,
                  rank_offset_scope: str = "all",
-                 monitor_symbols: Sequence[str] = ()):
+                 monitor_symbols: Sequence[str] = (),
+                 sector_labels=None):
         self.scores = composite_scores
+        # Sector labels for `correlation_config.sector_cap`: a plain mapping
+        # (symbol -> sector, the same labels on every date) or an object with
+        # `.at(date) -> mapping` (point-in-time labels, `momentum.sectors`).
+        # Ignored unless the config sets a cap.
+        self.sector_labels = sector_labels
         # Scored for comparison, never selectable.  Excluded in `eligible`
         # rather than by masking the score panel, so the name still takes part
         # in cross-sectional normalization and still shows up in the ranking a
@@ -192,14 +198,37 @@ class _PortfolioBuilder:
             return 0
         return self.rank_offset
 
+    def sectors_on(self, date):
+        """
+        The sector labels the cap uses on `date`, or None when no cap applies.
+
+        None before `sector_cap_from`, so selections made before the cap was
+        adopted are reproduced exactly as they were bought.
+        """
+        cfg = self.correlation_config
+        if (cfg is None or getattr(cfg, "sector_cap", None) is None
+                or self.sector_labels is None):
+            return None
+        start = getattr(cfg, "sector_cap_from", None)
+        if start is not None and pd.Timestamp(date) < pd.Timestamp(start):
+            return None
+        labels = self.sector_labels
+        return labels.at(date) if hasattr(labels, "at") else labels
+
     def pick_momentum(self, ranked: pd.Series, date, n: int, offset: int = 0
                       ) -> Tuple[List[str], Optional[object]]:
         """Top `n` after skipping `offset`, correlation-filtered when armed."""
         if n <= 0:
             return [], None
         pool = _apply_rank_offset(ranked, offset, n)
+        sectors = self.sectors_on(date)
         if not self.correlation_open(date):
-            return pool.head(n).index.tolist(), None
+            if sectors is None:
+                return pool.head(n).index.tolist(), None
+            # Cap without the correlation rule: same walk, no matrix.
+            trace = select_diversified(pool, None, self.correlation_config,
+                                       n, sectors=sectors)
+            return trace.selected, trace
 
         exempt_syms = ()
         cfg = self.correlation_config
@@ -211,7 +240,7 @@ class _PortfolioBuilder:
 
         exempt_syms = tuple(exempt_syms) + tuple(getattr(cfg, "exempt_symbols", ()) or ())
         trace = select_diversified(pool, self.rolling_corr.at(date),
-                                   cfg, n, exempt=exempt_syms)
+                                   cfg, n, exempt=exempt_syms, sectors=sectors)
         return trace.selected, trace
 
     def build_from_ladder(self, ranked: pd.Series, date, n_slots: int,

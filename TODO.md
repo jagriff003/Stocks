@@ -2,12 +2,30 @@
 
 ## PRIORITIES — re-ranked 2026-09-24, then decided with James
 
-### NEXT: 0n, "why did it pull back?" — in a new chat, once Track J has live data
+### 0e sector cap — ADOPTED 2026-11-30: cap 3, phased in from 2026-12-08
 
-The one place research can move returns. Specified in 0n below: four
-pre-registered conditionings of Track J's pullback, all built from data already
-in the panel. Not started today, deliberately: James wants Track J running live
-first.
+James's decision. At most 3 names per Yahoo sector per sleeve. The cap applies
+to rotations from 2026-12-08 on, one sleeve at a time, with no off-cycle
+rebalance; it is fully in force after 2027-01-19. Labels are kept current by
+every Track J run (RUNBOOK part 6, "Sector labels"); the full sweep runs
+quarterly and after a pool rebuild. FINDINGS, "Why did it pull back?", has the
+validation.
+
+Open:
+- [x] FISV has no Yahoo sector: overridden to Financial Services / Credit
+      Services (James 2026-11-30; peers CASS, MA, PYPL).
+- [ ] SPYM is an S&P 500 ETF in the stock pool. Should it be in `NON_EQUITY`?
+- [ ] Watch the first capped rotations (12-08, 12-22, 01-05, 01-19): that the
+      cap binds as expected and the replacement names are sensible.
+
+### 0n #1 and #3 — RUN 2026-11-30, REJECTED; #2 and #4 remain
+
+The pairs-trading idea (peer-relative pullback, #3) and the news penalty (#1)
+both lose 5-6.6pp CAGR in every phase. Peer-relative scoring also
+*concentrates* the book, because the raw pullback already leans against hot
+sectors. #2 (volume-confirmed) and #4 (overnight vs intraday) are untested.
+Lead, not finding: large earnings-type gap-downs in top-ranked names recovered
+*more*, which survivorship could manufacture.
 
 ### ALSO NEXT (operations): a lean trade day to replace the rebalance workbook
 
@@ -42,7 +60,7 @@ Build that as a script, plus the tracking the workbook was meant to give:
 | **8** — factor attribution | regress Track J's returns on published factors (market, size, value, momentum, profitability, short-term reversal) to see how much is known factor exposure and how much is left over | adds no return; diagnostic only — engage if knowing the exposure would change a decision |
 | **7** — deflated Sharpe | discount Track J's backtest Sharpe for how many variants were tried on one history (Bailey & Lopez de Prado); gives P(true Sharpe > 0) | adds no return; calibration of how far to trust the backtest |
 | **9** — drawdown measures | Ulcer index, mean of the worst k drawdowns, instead of one max-drawdown number | honesty item; small |
-| **0e** — sector cap | the worst books were 100% one sector | prior against de-risking (Track A) |
+| ~~**0e** — sector cap~~ | MEASURED 2026-11-30 — see NEXT above | |
 | **0l** — Track K persist-2, netting the overlap | decide from the decision log after live episodes | needs live data |
 | **6** — survivorship | frozen-vintage universe; settled only by paid point-in-time data | large; free data cannot see the delisted |
 | **3, 4** — health-monitor recalibration | | not actionable for years |
@@ -763,6 +781,10 @@ the Track J portfolio (CAGR first, Sharpe no worse).
 Four candidates keeps the multiple-comparisons load small (item 7). #1 is
 James's "warning against trading into shocks"; #3 could sharpen the signal
 itself rather than filter it.
+
+**#1 and #3 RUN 2026-11-30 — both rejected** (FINDINGS, "Why did it pull
+back?"). Peers were empirical (top-20 by trailing 252-day correlation, causal).
+Every variant lowers IC and loses CAGR in all 10 phases tested.
 
 ### The most promising concrete hypothesis
 

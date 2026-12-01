@@ -19,8 +19,8 @@ information into historical selections and quietly inflate every backtest.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Tuple
+from dataclasses import dataclass, field
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -39,6 +39,8 @@ class SelectionTrace:
     rejected: List[Tuple[str, str, float]]   # (candidate, conflicts_with, corr)
     threshold: float
     relaxed: bool = False
+    capped: List[Tuple[str, str]] = field(default_factory=list)
+    #   (candidate, sector) skipped because the sector cap was full
 
 
 def effective_threshold(corr: pd.DataFrame, config: CorrelationConfig) -> float:
@@ -71,7 +73,9 @@ def select_diversified(ranked: pd.Series,
                        corr: Optional[pd.DataFrame],
                        config: CorrelationConfig,
                        top_n: int,
-                       exempt: Sequence[str] = ()) -> SelectionTrace:
+                       exempt: Sequence[str] = (),
+                       sectors: Optional[Mapping[str, str]] = None,
+                       ) -> SelectionTrace:
     """
     Walk down the ranked list taking the best candidate that adds a new bet.
 
@@ -89,28 +93,49 @@ def select_diversified(ranked: pd.Series,
     config : CorrelationConfig
     top_n : int
     exempt : sequence of str
-        Symbols the filter ignores (the defensive sleeve, normally).
+        Symbols the correlation rule ignores (the defensive sleeve, normally).
+    sectors : mapping symbol -> sector, optional
+        With `config.sector_cap` set, a candidate whose sector already holds
+        `sector_cap` names is skipped before the correlation rule is consulted.
+        The cap applies to every labelled name, exempt or not; a name with no
+        label is uncapped.  Without a cap (or without labels) this function is
+        exactly the correlation walk it always was.
 
     Returns
     -------
     SelectionTrace
     """
     candidates = list(ranked.index)
-    if not config.enabled or corr is None or corr.empty:
+    cap = getattr(config, "sector_cap", None)
+    capping = cap is not None and sectors is not None
+    corr_on = config.enabled and corr is not None and not corr.empty
+    if not corr_on and not capping:
         return SelectionTrace(candidates[:top_n], [], np.nan)
 
-    threshold = effective_threshold(corr, config)
+    threshold = effective_threshold(corr, config) if corr_on else np.nan
     exempt_set = set(exempt)
 
     selected: List[str] = []
     rejected: List[Tuple[str, str, float]] = []
+    capped: List[Tuple[str, str]] = []
+    per_sector: Dict[str, int] = {}
 
     for symbol in candidates:
         if len(selected) >= top_n:
             break
 
-        if symbol in exempt_set or symbol not in corr.index:
+        sector = sectors.get(symbol) if capping else None
+        if isinstance(sector, float):          # NaN from a CSV
+            sector = None
+        if sector is not None and per_sector.get(sector, 0) >= cap:
+            capped.append((symbol, sector))
+            continue
+
+        if (not corr_on or symbol in exempt_set
+                or symbol not in corr.index):
             selected.append(symbol)
+            if sector is not None:
+                per_sector[sector] = per_sector.get(sector, 0) + 1
             continue
 
         conflict = None
@@ -124,6 +149,8 @@ def select_diversified(ranked: pd.Series,
 
         if conflict is None:
             selected.append(symbol)
+            if sector is not None:
+                per_sector[sector] = per_sector.get(sector, 0) + 1
         else:
             rejected.append((symbol, conflict[0], conflict[1]))
 
@@ -131,6 +158,8 @@ def select_diversified(ranked: pd.Series,
     if len(selected) < top_n:
         if config.on_infeasible == "relax":
             # Backfill with the best rejected names, in original rank order.
+            # The sector cap is relaxed last: correlation-rejected names first,
+            # then anything remaining (which includes the capped names).
             relaxed = True
             for symbol, _, _ in rejected:
                 if len(selected) >= top_n:
@@ -154,7 +183,7 @@ def select_diversified(ranked: pd.Series,
         else:
             raise ValueError(f"Unknown on_infeasible: {config.on_infeasible!r}")
 
-    return SelectionTrace(selected, rejected, threshold, relaxed)
+    return SelectionTrace(selected, rejected, threshold, relaxed, capped)
 
 
 class RollingCorrelation:

@@ -582,6 +582,22 @@ class CorrelationConfig:
     #   real-asset ETFs are not squeezed out by the miners and producers they
     #   co-move with.  Empty by default, so no existing configuration changes.
 
+    # --- sector cap (0e, adopted for Track J 2026-11-30) ---
+    sector_cap: Optional[int] = None
+    #   At most this many names per Yahoo sector in one selection.  Applied in
+    #   the same walk as the correlation rule, BEFORE it: a candidate whose
+    #   sector is full is skipped and the walk takes the next best.  Names with
+    #   no label are uncapped (and flagged by the live runner).  None = off.
+    #
+    #   Measured on Track J (FINDINGS, "Why did it pull back?"), median of 10
+    #   phases: cap 3 +0.71pp CAGR, wins 10/10 phases, Sharpe +0.04, positive
+    #   in both halves; it ends the sleeves that were half one sector.
+    sector_cap_from: Optional[str] = None
+    #   ISO date.  Selections BEFORE it are uncapped, so the sleeves already
+    #   held are reconstructed exactly as they were bought and the cap arrives
+    #   one sleeve at a time as each rotates -- no off-cycle rebalance.  None
+    #   applies the cap to every date (the backtest).
+
     # --- universe screen ---
     long_term_window: int = 200
     redundant_threshold: float = 0.70
