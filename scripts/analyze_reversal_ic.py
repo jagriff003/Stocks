@@ -94,7 +94,9 @@ TRACK_F_IC = {5: 0.0002, 14: 0.0026, 21: -0.0009, 42: -0.0057,
 #: The universe Track F ran on, before the 2026-09-17 update cut it to 46.
 TRACK_F_UNIVERSE = "snapshots/universe/universe_2026-09-17_pre-update.csv"
 
-NON_EQUITY = {"SHY", "TLT", "IAU", "SH", "SPY", "^VIX"}
+NON_EQUITY = {"SHY", "TLT", "IAU", "SH", "SPY", "^VIX",
+              "SPYM"}   # SPDR Portfolio S&P 500 ETF in the screener export;
+                        # excluded 2026-11-30 (James): a fund, not a stock
 
 
 # ==========================================================================

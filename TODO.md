@@ -14,7 +14,11 @@ validation.
 Open:
 - [x] FISV has no Yahoo sector: overridden to Financial Services / Credit
       Services (James 2026-11-30; peers CASS, MA, PYPL).
-- [ ] SPYM is an S&P 500 ETF in the stock pool. Should it be in `NON_EQUITY`?
+- [x] SPYM (an S&P 500 ETF in the stock pool) added to `NON_EQUITY`
+      2026-11-30, so it is neither scored nor selectable. The held sleeves and
+      the next buy are unchanged. On identical prices the backtest moves
+      -0.16pp CAGR (20.47% -> 20.31%; 237 of 3,797 days differ), from rank
+      shifts and from any rotations that had picked it.
 - [ ] Watch the first capped rotations (12-08, 12-22, 01-05, 01-19): that the
       cap binds as expected and the replacement names are sensible.
 
