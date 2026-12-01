@@ -31,6 +31,12 @@ sectors. #2 (volume-confirmed) and #4 (overnight vs intraday) are untested.
 Lead, not finding: large earnings-type gap-downs in top-ranked names recovered
 *more*, which survivorship could manufacture.
 
+### QUEUED (research): 0o — the names Track J never buys
+
+Added 2026-11-30 (James). Which pool names are never selected, what keeps them
+out, and whether selected names that look like them would have been better
+excluded too. Spec at **0o** below; not yet scheduled against the others.
+
 ### ALSO NEXT (operations): a lean trade day to replace the rebalance workbook
 
 `private/Rebalance.xlsx` is too complicated to run (James, 2026-10-28). Its
@@ -804,6 +810,74 @@ A causal component that raises the pullback score's information coefficient
 out of sample on the wide pool, **conditional on the existing score** (partial
 IC), stable in both halves of 2012-2026. Otherwise a recorded null. Same
 multiple-comparisons caution as 0m (TODO 7).
+
+---
+
+## 0o. The names Track J never buys — what keeps them out, and should their look-alikes be out too?
+
+Added 2026-11-30 (James). The pool has about 740 names, and each rotation buys
+8. Some names are presumably never bought in 15 years. The questions are:
+
+1. **Who is never selected, and why?** Find every name that never entered a
+   sleeve, across all 10 rotation phases, not just the live one. Then say at
+   which step each one drops out:
+   - **never tradable:** fails the ADV ≥ $10M or price ≥ $5 screen, or lacks
+     the history the model requires;
+   - **tradable but never ranks near the top:** the score never puts it in,
+     say, the top 2% on a rotation date;
+   - **ranks near the top but is blocked:** by the 0.70 correlation rule or the
+     sector cap. Count how often, and against which names.
+2. **What characteristics do they share?** Measure each at the rotation date,
+   from trailing data only, never with hindsight. Candidates:
+   - sector and industry;
+   - realized volatility and beta;
+   - liquidity and price level;
+   - history length;
+   - trend shape: does a steady compounder ever produce the pullback-plus-range
+     pattern the score looks for?
+   - how often its pullbacks happen at all;
+   - average correlation with the rest of the pool.
+3. **Do selected names that resemble them do worse?** Characterise the
+   never-selected names, then find the names that *were* selected while they
+   looked like them. For each such pick, compare its return over the hold with
+   that of the name the walk would have taken instead (the next one down).
+   Then test any exclusion rule that falls out of this the way 0e was tested:
+   on the 10-phase calendar backtest, as a paired difference.
+
+**Traps to plan for:**
+
+- **Removing names moves everyone's rank.** Dropping even one name moves every
+  other name's z-score. Excluding SPYM alone cost 0.16pp CAGR on identical
+  prices, without changing what is held today. So every exclusion rule must
+  be compared with a **placebo**: remove the same number of random
+  never-selected names and see how far CAGR moves by chance. A rule has to
+  beat that noise, not zero.
+- **Rules learned on this history will look better than they are.** An
+  exclusion rule drawn from these 15 years has to hold in both halves of the
+  sample. Count every rule tried (TODO 7).
+- **Survivorship.** The pool is today's survivors. A name that never pulled
+  back may be in the pool *because* it never collapsed, so "never selected"
+  partly measures "survived quietly".
+- **Point-in-time.** The characteristics must be measured as of each
+  rotation, never over the full history.
+- **The phase-in rule applies.** A universe change adopted from this would
+  start at a rotation date, one sleeve at a time.
+
+**Settle with James before building** (Q&A first):
+- how strict "never" is: zero picks in all phases, or rarely picked, such as
+  in under 1% of rotations;
+- whether part 3 compares against the next name down the walk or rebuilds
+  the whole book;
+- the bar for adopting an exclusion rule. Proposed: ≥ 8/10 phases, both
+  halves positive, beats the placebo, Sharpe not worse.
+
+**What would count as an answer:**
+- A table of the never-selected names with the step that excludes each, and
+  the shared characteristics.
+- **Either** a point-in-time exclusion rule that clears the bar above, **or**
+  a recorded null. The null is still useful: it would show that the pool
+  carries dead weight but no harm, and the 0.16pp SPYM effect says pruning
+  for tidiness alone is not free.
 
 ---
 
