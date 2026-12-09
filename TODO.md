@@ -69,9 +69,11 @@ Build that as a script, plus the tracking the workbook was meant to give:
       `record` has the counts but not fill prices yet;
 - [ ] retire or strip the workbook and the combined report's workbook fill
       (`--no-workbook` meanwhile);
-- [ ] calibrate the drift limits: the 25% / 10% were chosen, not measured.
-      Backtest drift vs rebalance cost on Track J's sleeves if they start to
-      feel wrong.
+- [x] calibrate the drift limits: **largely moot** (FINDINGS, "Sell on
+      positive surprise", stage 0, 2026-12-09). Buy-and-hold vs a daily reset
+      to equal weight is +0.09pp, 5/10 phases, so rebalancing frequency barely
+      moves return. The 25% / 10% limits are a choice about how far weights may
+      wander from intent, not a return lever. Set them by comfort.
 - [ ] the daily store took PDBC's 2026-12-03 bar as −25.5% (DBC −0.8% that
       day; no distribution on Yahoo): an unrecorded split or payout. It did not
       change Track K's reading, but `BIG MOVE` should be cross-checked against a

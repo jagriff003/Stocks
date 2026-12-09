@@ -54,6 +54,8 @@ metrics and is subperiod-consistent.
 | Track K trigger timing — lateness and flicker | **characterised, config unchanged** | early in 1973/1977, late in 2021-22; persist-2 halves flicker at no cost, shown as a streak in the report |
 | Smart money, first pass (CFTC S&P and commodity positioning, DIX) | **one fragile PASS, wrong sign; one lead** | asset managers adding preceded weaker Track J (t -2.2, rests on 2020); hedge funds adding preceded stronger (t +1.7); commodity crowding and DIX null |
 | Smart money into Track K timing (Confirm / Early / Both) | **no improvement; stays a gauge** | gating fires Track K less, not better; the unseen 2008-11 window has no firings; persist-2 beats every gate |
+| Sell on positive surprise (spike exits, 42 rules) | **rejected** | sell-all −0.6 to −5.9pp, 0-2/10 phases; held names *continue* after a spike (+0.9 to +3pp at 10d); one isolated 5σ trim cell +0.28pp fails the ridge test |
+| Equal-weight daily reset vs buy-and-hold | **settled: immaterial** | +0.09pp median, 5/10 phases; rebalancing frequency barely moves return |
 
 Live model: **19.84% CAGR, 0.91 Sharpe, -19.23% max drawdown, Calmar 1.03**,
 net of realistic fills and costs. The honest like-for-like starting point was
@@ -2640,6 +2642,112 @@ to 60 labels older than 90 days, logs reclassifications and freezes each
 session's labels in `snapshots/sectors/`. Those snapshots also start the
 point-in-time sector record whose absence is a caveat above.
 
+## Sell on positive surprise? No: for the names Track J holds, a spike is the rebound arriving
+
+**Measured 2026-12-09.** `scripts/analyze_spike_exits.py`. James's question,
+prompted by SLS: +156% on 2026-11-17 on news, −33% over the six sessions to the
+11-25 sale, then +38% again by 12-03. Track J keeps names that fall, because
+they tend to rebound, and TODO 0g found holding beats stops. Should a held name
+that *spikes* be sold, to lock in a gain that will probably retreat?
+
+**What the literature says.** It depends on whether the spike is information
+or attention:
+- After earnings surprises, prices keep drifting the same way (Bernard &
+  Thomas 1989).
+- Big moves *with* identifiable news continue; big moves *without* it reverse
+  (Chan 2003; Savor 2012).
+- Stocks with the largest single-day gains underperform the next month,
+  strongest in small, volatile names (Bali, Cakici & Whitelaw 2011).
+
+James added two points: news and attention are now nearly the same thing, and
+with 23x5 trading the market corrects within hours, not days. If he is right,
+the giveback sits in the overnight after the spike, and recently more than
+before.
+
+**The baseline had to change first.** `simulate_portfolio` resets every name to
+equal weight every day at no cost (open question 3 below). In that world a
+spike is trimmed back to slot size the next morning for free, so "trim the
+windfall" cannot be tested against it. This study adds a second engine that
+holds weights buy-and-hold between rotations, as an account does.
+
+**Checks pass.**
+- `simulate_portfolio` reproduces `trackj_portfolio_performance.csv` to 1e-16
+  over 3,806 days.
+- The new engine, run with a daily reset, reproduces `simulate_portfolio` per
+  sleeve to 3.5e-18.
+- A rule that never fires reproduces buy-and-hold exactly.
+- The trigger is causal under truncation.
+
+The trigger uses `analyze_outsized.py`'s yardstick (126-day beta to SPY and
+residual sigma, from a window ending the day before), with beta lagged as well.
+Writing the event study caught one bug: pandas 3's `stack()` keeps NaN, which
+had inflated every n and t without moving any mean.
+
+### Stage 0: daily reset vs buy-and-hold is a coin flip
+
+Same picks, both engines: daily reset +0.09pp CAGR median across 10 phases,
+winning 5/10, Sharpe identical. The live phase alone shows +0.54pp; it is a
+favorable draw. **This settles open question 3.** The costless reset does not
+materially flatter the backtest against an account that lets weights drift.
+How often the book is rebalanced barely moves return, so rebalancing is about
+holding intended weights, not earning more.
+
+### Stage 1: events
+
+Return from the next open, net of all tradable names that day, minus the same
+on every other name-day:
+
+| | n | overnight | 1d | 5d | 10d | 21d |
+|---|---|---|---|---|---|---|
+| pool, ≥3σ | 18,630 | +0.05% | +0.04% | −0.16% (t −3.7) | −0.19% | −0.27% (t −3.8) |
+| pool, ≥+20% day | 747 | +0.62% | **−0.64% (t −2.6)** | −0.98% | +0.29% | +0.11% |
+| **held**, ≥3σ | 562 | +0.01% | +0.10% | +0.58% | **+0.89% (t 2.2)** | **+1.11% (t 2.2)** |
+| **held**, ≥4σ | 256 | +0.10% | +0.24% | +1.08% | **+2.23% (t 3.4)** | **+3.09% (t 4.0)** |
+| **held**, ≥+15% day | 107 | +0.02% | +0.30% | +1.38% | **+3.76% (t 2.7)** | **+7.49% (t 4.4)** |
+
+What the table shows:
+- **Pool-wide, spikes give back a little.** It is real but tiny (−0.2 to
+  −0.3pp over 5-21 days), and it sits in 2018-2020. It is absent from 2021 on
+  (+0.02% at 10d, t 0.2).
+- **The overnight leg is positive, not negative.** Spikes run on a little
+  before the next open; they do not give back.
+- **The fast correction James described exists only for the biggest
+  spikes.** A ≥+20% day loses 0.6-0.9pp the next session, and only after 2018
+  (H1 0.00%, H2 −0.80%, 2021+ −0.86%). It is too small to pay a round trip in
+  these names.
+- **Spikes without a gap at the open give back slightly more** than spikes
+  led by an overnight gap (−0.2 to −0.3pp vs ≈0 at 10d), the direction the
+  literature predicts. Also too small.
+- **Held names continue.** Track J buys names that have pulled back; for those
+  a spike tends to be the start of the recovery the model bought them for. SLS
+  is the pattern: it gave back for a week, then recovered.
+
+Survivorship cuts toward selling: spike-then-collapse names that delisted are
+missing. Even so, a gap this size and this consistent is unlikely to be only
+that.
+
+### Stage 2: portfolio, 10 phases x 42 rules, against buy-and-hold
+
+Triggers: 3/4/5σ or a +15/20/30% day. Action at the next open: trim to slot,
+or sell all. Proceeds: cash, spread, sleeve rebalance, or the next-ranked
+name. Per-name costs throughout.
+
+| rule family | dCAGR range | phases won | Sharpe |
+|---|---|---|---|
+| **sell all**, any trigger, any destination | **−0.56 to −5.91pp** | 0-2 of 10 | worse in every case |
+| trim to slot, 3σ / 4σ | −0.17 to −0.79pp | 0-3 | −0.01 to −0.02 |
+| trim to slot, +15/20/30% | −0.26 to −0.66pp | 0-3 | −0.01 to −0.02 |
+| trim to slot, 5σ, then rebalance the sleeve | +0.28pp | 8/10 | +0.01 |
+
+Cash is always the worst destination, the Track A cost of sitting out.
+
+**Rejected.** Selling a spiker loses in every variant. The one positive cell,
+5σ trim-and-rebalance, is isolated: the same rule loses at 4σ (−0.31pp, 1/10)
+and 3σ (−0.17pp, 3/10), and every fixed-percentage trigger loses. It fails the
+ridge test. Mechanically it is an occasional off-cycle sleeve rebalance (~15 a
+year), and stage 0 says rebalancing frequency is worth about nothing. Watch it
+in the live record; do not adopt it on this evidence.
+
 ---
 
 ## Open questions
@@ -2650,10 +2758,13 @@ point-in-time sector record whose absence is a caveat above.
 2. **Survivorship bias.** Today's screened universe applied back to 2010 inflates
    every absolute number. Point-in-time snapshots now accumulate from
    2026-07-25 forward; unbiased backtesting becomes possible as they build up.
-3. **Equal-weight drift.** Returns assume a costless daily rebalance back to
+3. **Equal-weight drift.** **Settled 2026-12-09** (Sell on positive surprise,
+   stage 0): on Track J, buy-and-hold between rotations vs the daily reset is
+   +0.09pp median across 10 phases, 5/10, Sharpe identical. It does not
+   matter. Original note: returns assume a costless daily rebalance back to
    equal weight. Track I tested *alternative target weights* under this same
    convention and found nothing better; it did not test relaxing the
-   convention itself, which remains open. It slightly understates a runaway winner's contribution. Kept
+   convention itself. It slightly understates a runaway winner's contribution. Kept
    for comparability with all historical results, but it is an approximation.
    Note this biases the outsized-event analysis in the *reassuring* direction:
    a real book would let a winner run to more than its 1/N weight, so the true
