@@ -53,14 +53,29 @@ rotation ran as a conversation, which was quicker:
 
 Build that as a script, plus the tracking the workbook was meant to give:
 
-- [ ] a positions file per account (private, dated), updated from the fills, so
-      step 1 is a check rather than a reconstruction;
-- [ ] a hard check that held names == the book after the trade (the 10/13 miss
-      would have failed it);
+- [x] **built 2026-12-09: `scripts/trade_day.py` (`momentum/tradeday.py`)** —
+      sells / buys / record, with a drift-triggered rebalance (any name ±25%
+      off target or summed gap > 10% of the book; $500 minimum trade; all
+      flags), target dollars on every order, and the 12-09 rebalance replayed
+      in `tests/test_tradeday.py`. RUNBOOK part 2, "The trade".
+- [x] a positions file per account, updated from the fills —
+      `private/positions.csv`, seeded 2026-12-09 from exact broker counts;
+      every `record` archives the previous one;
+- [x] hard checks: the other sleeves and the held names must match the record
+      before `sells`; recorded shares x price must match the broker within 1%
+      before `buys`; held names == the book before `record` writes;
 - [ ] fills against the modelled price (the 10-28 AXGN fill was +31% over the
-      ranked close), feeding the reconciliation that 0h/health step 1 asks for;
-- [ ] retire or strip the workbook, and update RUNBOOK steps 5–6 and the
-      combined report's workbook fill to match.
+      ranked close), feeding the reconciliation that 0h/health step 1 asks for —
+      `record` has the counts but not fill prices yet;
+- [ ] retire or strip the workbook and the combined report's workbook fill
+      (`--no-workbook` meanwhile);
+- [ ] calibrate the drift limits: the 25% / 10% were chosen, not measured.
+      Backtest drift vs rebalance cost on Track J's sleeves if they start to
+      feel wrong.
+- [ ] the daily store took PDBC's 2026-12-03 bar as −25.5% (DBC −0.8% that
+      day; no distribution on Yahoo): an unrecorded split or payout. It did not
+      change Track K's reading, but `BIG MOVE` should be cross-checked against a
+      sibling instrument automatically.
 
 ### On hold — kept, not scheduled
 

@@ -22,16 +22,20 @@ $py = ".\.venv-1\Scripts\python.exe"
 
 4. **Check:** every `Signal session` / last-session date is **today**, and each
    script exited 0. If not, see part 5.
-5. **Decide** (part 4 if Track K is FIRING). Step 3 has already filled the
-   workbook's Target sheet: open `private\Rebalance.xlsx`, enter each account's
-   cash (Setup) and shares (Holdings), set Track K's Take = Y if you act, and
-   check Setup says **READY**.
-6. **Trade at Wednesday's open** from the workbook's **Trades** sheet (phone or
-   iPad): sells first, then buys; tick Done. Afterwards copy Plan's "shares
-   after" columns into Holdings.
-7. **Record and commit:**
+5. **Decide** Track K (part 4 if it is FIRING).
+6. **Trade at Wednesday's open** with `trade_day.py` (part 2, "The trade"):
+   sells, then — once they fill — buys from each account's cash; rebalancing
+   happens on its own when drift crosses a limit.
 
 ```powershell
+& $py scripts\trade_day.py sells
+& $py scripts\trade_day.py buys --cash-roth R --cash-trad T --total-roth RV --total-trad TV
+```
+
+7. **Record and commit:** the broker's counts after trading, then the decision.
+
+```powershell
+& $py scripts\trade_day.py record --counts private\counts_YYYY-MM-DD.csv
 & $py scripts\record_decision.py --action "what you did" --note "why"
 git add snapshots data/market; git commit -m "Rotation YYYY-MM-DD"
 ```
@@ -136,6 +140,67 @@ Then:
    git add snapshots data/market sector_*.csv; git commit -m "Rotation 2026-09-29"
    ```
 
+### The trade — `trade_day.py` (from 2026-12-09)
+
+Replaces the rebalance workbook. Your holdings live in `private\positions.csv`
+(account, symbol, shares) and the sleeves as actually held in
+`private\held_sleeves.json`; both are private and change only through `record`.
+
+**1. Sells.** `& $py scripts\trade_day.py sells`
+
+It lists the rotating sleeve's sells, bulleted by account. **⚠ marks every
+order to read twice:** a PARTIAL sell (a name another sleeve still holds — sell
+only the shares shown, keep the rest), a name held in BOTH accounts (each
+account's line is separate), a SPLIT buy. It **refuses** — and says why — if
+the record disagrees with the book: the other three sleeves differ from what
+you hold, or a name is held that no held sleeve contains. That is the 10/13
+check (sleeve 2 sold instead of sleeve 1). Sort it out before selling; if the
+record is wrong, send the broker's positions and Claude re-seeds it
+(`trade_day.py seed --counts FILE`).
+
+**2. Track K.** Decide as in part 4. A position you take is held outside the
+sleeves; tell Claude, and it goes in `held_sleeves.json` as `other`, which every
+step leaves alone.
+
+**3. Buys.** Once the sells fill, with each account's cash and total value:
+
+```powershell
+& $py scripts\trade_day.py buys --cash-roth 10594.32 --cash-trad 45001.75 --total-roth 28665 --total-trad 186200
+```
+
+- **Check first.** Recorded shares × live price must match the broker's
+  holdings (total − cash) within 1% per account, or it refuses: a count in the
+  record is wrong.
+- **Rebalance or not.** It measures drift on the names carried through the
+  rotation (a name the new sleeve also buys is not drift). It **rebalances** when
+  any name is more than **25%** off target or the summed gap is more than
+  **10%** of the book: trims first (the larger lot of a name in both accounts),
+  then every name to its slots × (Track J value ÷ 32), skipping adjustments under
+  **$500**. Otherwise it buys only the new slots, at pooled cash ÷ new slots.
+  Flags: `--drift-name 0.25 --drift-total 0.10 --min-trade 500`, and
+  `--rebalance` / `--no-rebalance` to decide yourself. It only ever runs at a
+  rotation: never rebalance off-cycle.
+- **Placement.** Names stay in the account that holds them. The Roth fills
+  first: its own names, then new names whole, highest price first, then one
+  cheap new name SPLIT to use the rest. Everything else goes to the Traditional,
+  where the cheapest name is bought last with whatever cash is left.
+- **Target dollars on every order, and a running total:** `STX: buy 3 - target
+  $1,437 at $527.60 (= $1,583), running +$146`. *Running* is how far the
+  account's buys so far are over (+) or under (−) their targets. Share counts
+  are rounded to pull it back toward zero (`--rounding carry`), so after STX
+  rounds up, ROST rounds down. When you change a count — an expensive share,
+  or a price that has moved — use the target to choose, and lean the next buy
+  the other way if running has grown. The last (cash-left) buy absorbs what
+  remains. (Alternating odd-down/even-up was tested and was worse: order, not
+  price, decided which way a $700 share rounded.)
+
+**4. Record.** Send the broker's counts after trading; Claude writes them to
+`private\counts_YYYY-MM-DD.csv` (account,symbol,shares; account is `Roth` or
+`Trad`) and runs `record`. It lists every count that differs from the record
+plus today's plan, and refuses to write if a book name is missing or a name
+outside the book is held. Otherwise the counts become the record; the old
+record and the plan are kept in `private\positions\`.
+
 ### Remotely (Remote Control, e.g. from the UK)
 
 The scripts run on the home PC; you drive the Claude Code session from a phone
@@ -147,18 +212,10 @@ to close it — so use these instead of steps 2–3:
 & $py scripts\run_live_combined.py --no-show --no-workbook
 ```
 
-Ask Claude to send the `charts\` PNGs to your device. Without the workbook, the
-order of work is:
-
-1. **Send your current positions** (symbols per account, shares where split)
-   **before any sells.** Claude diffs them against the book. On 2026-10-28 this
-   caught that the 10/13 sells had hit sleeve 2 instead of sleeve 1 — assuming
-   adherence would have sold the wrong names a second time.
-2. Claude lists the sells (100%, or the share of a name held by more than one
-   sleeve) and asks for your Track K decision.
-3. After the sells fill, send each account's cash. Claude sizes the buys as
-   pooled cash ÷ slots, highest price first, at most one name split across the
-   Roth and the Traditional.
+Ask Claude for the charts package (one page with every chart) or the `charts\`
+PNGs. The trade itself is `trade_day.py`, below, driven the same way: Claude
+runs `sells`, you sell, you send each account's cash and total, Claude runs
+`buys`, you buy, you send the counts, Claude runs `record`.
 
 **Times in the UK.** US clocks change on 1 November, the UK's on 25 October, so
 from November the gap is five hours: run after **21:15 UK** on the rotation
