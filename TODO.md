@@ -82,8 +82,55 @@ Build that as a script, plus the tracking the workbook was meant to give:
       run with 3 of 749 closes exited 0 with an empty sleeve).
 - [x] held sleeves come from the record, not a rebuild; `corporate_actions.csv`
       and `trade_day.py convert` for buyouts (IRDM into RKLB, 2026-12-17).
+- [ ] **recovered closes as a built-in fallback.** Yahoo's daily bars never got
+      2026-12-22, but its quote feed had every close (`regularMarketPreviousClose`,
+      gone once the next session starts). The book was built from those by a
+      one-off script, on James's approval; the closes used are in
+      `data/market/recovered_closes_2026-12-22.csv`. To build: daily bars, then
+      quotes, then stop; compare with the last intraday bar and a second source.
+      Trap: that field subtracts a dividend going ex the next day (STX, MDT, PBR).
+      When Yahoo posts the real bar, compare it with the file.
 - [ ] cash-only buyouts: `corporate_actions.csv` needs an action with no `new`.
-- [ ] a second price source for the close when Yahoo is late.
+- [ ] **G0 intent (James, 2026-12-23):** "Reduce dependencies on inconsistent,
+      free, or degrading sources in favor of those that are account-based (e.g.,
+      Schwab) or paid thereby increasing the reliability and timeliness of data."
+      Everything below (releases, scope, blast radius, success measures) is G1
+      routing: a draft for his approval before any code.
+- [ ] **Schwab API as the main price source** (access requested 2026-12-22,
+      about 2 business days). In steps, each one earning the next:
+      1. current prices: closes and live quotes, side by side with Yahoo for a
+         rotation or two (first try 2027-01-05), then switch. History kept
+         locally, one close added a day; Yahoo stays for sectors and screening.
+      2. check dividends: Schwab's history is reported as split-adjusted only,
+         and an ex-dividend drop would look like a pullback. Compare with
+         Yahoo's adjusted closes before any history comes from Schwab.
+      3. read positions and cash, replacing typed counts.
+      4. orders prepared by the script and placed by James (an order-ticket
+         app he reviews and submits). Nothing places orders by itself.
+      The app (James, 2026-12-22: limits Claude's access, handles account
+      information and trading, keeps him in the driver's seat, built around our
+      process). Design intent, nothing built:
+      - the app alone holds the Schwab login; Claude hands it a plan file and
+        gets back positions and fills. The login must be out of Claude's reach
+        in fact, not by promise (own Windows account, or a password typed at
+        each start), since Claude runs as James on this PC.
+      - the app checks every order itself, not trusting the plan: only names in
+        today's plan, never more shares than held, dollar caps per order and
+        day, restricted.csv, quote age, duplicate orders.
+      - James submits each order. No unattended mode.
+      - app code goes to GitHub; credentials of every kind stay with James
+        (never in the repo, OneDrive, a chat or a log; secret scan before push).
+      - Schwab's sandbox, once James has portal access: third-party reports
+        conflict on whether it simulates orders or only the login. Find out
+        first; synthetic data tests the plumbing, not fills.
+      - run through James's G0-G4 gates (Artifact column). G0 intent: set, above.
+        G1 route: he approves a route map (releases, scope, blast radius,
+        success measures) with the validation designed before any code. G2
+        build. G3 evidence, in rungs: replay of 10/13 and 11/25, read-only
+        match to the real accounts, preview beside a real trade day, one small
+        order, one full rotation. G4 commit on his call.
+      Login expires every 7 days. Key, secret and token live outside OneDrive
+      and git. Account access can also trade: no read-only option found.
 
 ### On hold — kept, not scheduled
 
