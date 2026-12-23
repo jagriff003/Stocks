@@ -132,7 +132,9 @@ def load_volume(symbols, start="2010-01-01", use_cache=True, verbose=True):
         if verbose:
             print(f"    volume {min(i + 400, len(syms))}/{len(syms)}")
     vol = pd.concat(frames, axis=1)
-    vol.to_pickle(path)
+    from momentum.pricecheck import MIN_COVERAGE, tail_coverage
+    if tail_coverage(vol) >= MIN_COVERAGE:      # never cache a half-posted session
+        vol.to_pickle(path)
     return vol
 
 

@@ -23,6 +23,10 @@ after trading (a CSV of account,symbol,shares; account is Roth or Trad),
 compares them with the record plus today's plan and with the book, and only
 then makes them the record.
 
+`convert` applies corporate_actions.csv to the record after a buyout or a
+ticker change (IRDM into RKLB, 2026-12-17): the share counts and the sleeves.
+Shares received that way are held until their sleeves rotate, never topped up.
+
 `seed --counts FILE` starts the record from counts that already match the
 current book (done 2026-12-09).
 
@@ -36,13 +40,14 @@ import argparse
 import json
 import shutil
 import sys
-from datetime import date
+from datetime import date, time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from momentum import tradeday as td  # noqa: E402
+from momentum.heldbook import load_actions, rename  # noqa: E402
 
 PRIVATE = REPO_ROOT / "private"
 POSITIONS = PRIVATE / "positions.csv"
@@ -63,19 +68,43 @@ def load_held():
     return d["sleeves"], d.get("other", [])
 
 
+def hold_names(held):
+    """Shares a buyout paid for a held Track J name: kept, never topped up."""
+    return sorted(set(load_actions(date.today())["new"]) & set(td.slot_counts(held)))
+
+
+def market_open(now=None) -> bool:
+    from momentum.data import _et_now
+    now = now or _et_now()
+    return now.weekday() < 5 and time(9, 45) <= now.time() < time(16, 0)
+
+
 def live_prices(symbols, fallback):
-    """Last trade from Yahoo; the book's close where that fails, said out loud."""
+    """Last trade from Yahoo; the book's close where that fails, said out loud.
+
+    In market hours a quote more than 30 minutes old is called out: when Yahoo
+    is down it serves an old price that looks like any other."""
+    import time as clock
     import yfinance as yf
-    out, stale = {}, []
+    out, stale, old, opened = {}, [], [], market_open()
     for s in sorted(set(symbols)):
         try:
-            out[s] = float(yf.Ticker(s).fast_info["last_price"])
+            t = yf.Ticker(s)
+            p = float(t.fast_info["last_price"])
+            if not p > 0:                              # catches NaN too
+                raise ValueError("no price")
+            out[s] = p
+            when = t.get_history_metadata().get("regularMarketTime") if opened else None
+            if when and clock.time() - float(when) > 1800:
+                old.append(s)
         except Exception:
             if s not in fallback:
                 raise SystemExit(f"no price for {s}")
             out[s], stale = float(fallback[s]), stale + [s]
     if stale:
         print(f"  (book close used for {', '.join(stale)}: no live price)")
+    if old:
+        print(f"  *** quotes over 30 minutes old: {', '.join(old)} - check these at the broker ***")
     return out
 
 
@@ -99,8 +128,41 @@ def cmd_seed(a) -> int:
     return 0
 
 
+def cmd_convert(a) -> int:
+    """Corporate actions into the record: counts, sleeves and the cash to expect."""
+    actions, h = load_actions(date.today()), td.load_positions(POSITIONS)
+    held, other = load_held()
+    todo = [x for x in actions.itertuples() if x.old in td.names_held(h)]
+    if not todo:
+        print("Nothing to convert: no held name is in corporate_actions.csv.")
+        return 0
+    for x in todo:
+        for acct in td.ACCOUNTS:
+            n = h[acct].pop(x.old, 0)
+            if not n:
+                continue
+            got = int(n * x.ratio + 1e-9)
+            if got:
+                h[acct][x.new] = h[acct].get(x.new, 0) + got
+            print(f"{acct}: {n} {x.old} -> {got} {x.new} and ${n * x.cash:,.2f} cash")
+        held = {k: rename(v, actions[actions['old'] == x.old]) for k, v in held.items()}
+    ARCHIVE.mkdir(exist_ok=True)
+    stamp = date.today().isoformat()
+    shutil.copy(POSITIONS, ARCHIVE / f"positions_before_convert_{stamp}.csv")
+    shutil.copy(HELD, ARCHIVE / f"held_sleeves_before_convert_{stamp}.json")
+    td.save_positions(h, POSITIONS)
+    d = json.loads(HELD.read_text())
+    HELD.write_text(json.dumps(dict(d, sleeves=held), indent=1))
+    print(f"Record converted; the files as they were are in {ARCHIVE}.")
+    return 0
+
+
 def cmd_sells(a) -> int:
     b, book, rotating = load_book()
+    if len(book[rotating]) < b.get("top_n", 8):
+        print(f"*** refused: sleeve {rotating} has only {len(book[rotating])} names - the book was built "
+              "on bad prices; re-run run_live_trackj.py --no-cache ***")
+        return 1
     held, other = load_held()
     h = td.load_positions(POSITIONS)
     print(f"Book: signal session {b['signal_session']}, sleeve {rotating} rotated "
@@ -150,18 +212,23 @@ def cmd_buys(a) -> int:
         print("  (no --total-roth/--total-trad: the record is not checked against the broker)")
         status = 2
 
-    new = td.slot_counts(book)
+    hold = hold_names(held)
+    new, n_slots = td.set_aside(book, hold, st)
+    if hold:
+        print("Held as is, not topped up: " + ", ".join(
+            f"{s} ({td.total_shares(h, s)} shares, ${td.total_shares(h, s) * prices[s]:,.0f})" for s in hold))
     track_j = sum(td.total_shares(h, s) * prices[s] for s in new) + sum(cash.values())
-    table = td.drift_table(h, prices, td.held_slot_counts(held, book), track_j, st.slots)
+    carried = {s: n for s, n in td.held_slot_counts(held, book).items() if s in new}
+    table = td.drift_table(h, prices, carried, track_j, n_slots)
     due, why = td.needs_rebalance(table, track_j, st)
     rebalance = due if a.rebalance is None else a.rebalance
     print(f"\nDRIFT  {why}")
     print(f"  -> {'REBALANCE' if rebalance else 'no rebalance'}"
           + ("" if a.rebalance is None else " (set by flag)"))
 
-    orders, info = td.plan_buys(h, cash, prices, held, book, rebalance, st)
+    orders, info = td.plan_buys(h, cash, prices, held, book, rebalance, st, hold)
     print(f"\nOne slot: ${info['per_slot']:,.0f}"
-          + (" (household Track J value ÷ 32)" if rebalance else " (pooled cash ÷ new slots)"))
+          + (f" (household Track J value ÷ {info['slots']})" if rebalance else " (pooled cash ÷ new slots)"))
     if info.get("skipped"):
         print(f"Left alone (within ${st.min_trade:,.0f} of target; + is over): "
               + ", ".join(f"{s} {v:+,}" for s, v in info["skipped"].items()))
@@ -212,6 +279,7 @@ def main() -> int:
     p = sub.add_parser("seed", help="start the record from counts matching the current book")
     p.add_argument("--counts", required=True)
     p.add_argument("--other", nargs="*", help="held names outside Track J to leave alone (Track K)")
+    sub.add_parser("convert", help="apply corporate_actions.csv to the record (a buyout, a new ticker)")
     sub.add_parser("sells", help="the rotating sleeve's sells")
     p = sub.add_parser("buys", help="trims and buys, from each account's cash after the sells")
     p.add_argument("--cash-roth", type=float, required=True)
@@ -231,7 +299,7 @@ def main() -> int:
     p = sub.add_parser("record", help="make the broker's counts the record, after checking them")
     p.add_argument("--counts", required=True)
     a = ap.parse_args()
-    return {"seed": cmd_seed, "sells": cmd_sells, "buys": cmd_buys, "record": cmd_record}[a.cmd](a)
+    return {"seed": cmd_seed, "convert": cmd_convert, "sells": cmd_sells, "buys": cmd_buys, "record": cmd_record}[a.cmd](a)
 
 
 if __name__ == "__main__":

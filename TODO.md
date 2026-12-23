@@ -74,10 +74,16 @@ Build that as a script, plus the tracking the workbook was meant to give:
       to equal weight is +0.09pp, 5/10 phases, so rebalancing frequency barely
       moves return. The 25% / 10% limits are a choice about how far weights may
       wander from intent, not a return lever. Set them by comfort.
-- [ ] the daily store took PDBC's 2026-12-03 bar as −25.5% (DBC −0.8% that
-      day; no distribution on Yahoo): an unrecorded split or payout. It did not
-      change Track K's reading, but `BIG MOVE` should be cross-checked against a
-      sibling instrument automatically.
+- [x] PDBC's 2026-12-03 bar of −25.5% was a $4.49 distribution Yahoo recorded
+      late; corrected 2026-12-22 to −0.6% (DBC −0.8%).
+- [ ] `BIG MOVE` should be cross-checked against a sibling instrument
+      automatically.
+- [x] price check before Track J ranks or writes anything (2026-12-22, after a
+      run with 3 of 749 closes exited 0 with an empty sleeve).
+- [x] held sleeves come from the record, not a rebuild; `corporate_actions.csv`
+      and `trade_day.py convert` for buyouts (IRDM into RKLB, 2026-12-17).
+- [ ] cash-only buyouts: `corporate_actions.csv` needs an action with no `new`.
+- [ ] a second price source for the close when Yahoo is late.
 
 ### On hold — kept, not scheduled
 

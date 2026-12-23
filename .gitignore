@@ -31,6 +31,9 @@ live/
 # Compliance list must be tracked: changes to it have to show in a diff.
 !restricted.csv
 
+# What a held name turned into (buyouts, ticker changes): the held book depends on it.
+!corporate_actions.csv
+
 # The market store and the built long-history panel are what the hedge layer
 # decides on (TODO 0l).  Tracked so a revised history shows up as a diff rather
 # than as a silently different backtest.  The raw research downloads are

@@ -204,9 +204,15 @@ def load_pool_panel(symbols, start="2010-01-01", use_cache=True,
     spy = spy.reindex(close.index).ffill()
     vix = vix.reindex(close.index).ffill()
 
-    close.to_pickle(c_path)
-    open_.to_pickle(o_path)
-    pd.DataFrame({"SPY": spy, "VIX": vix}).to_pickle(a_path)
+    from momentum.pricecheck import MIN_COVERAGE, tail_coverage
+    cov = tail_coverage(close)
+    if cov < MIN_COVERAGE:
+        print(f"    *** only {cov:.1%} of names have a close for "
+              f"{close.index[-1]:%Y-%m-%d}: session not posted yet, not cached ***")
+    else:
+        close.to_pickle(c_path)
+        open_.to_pickle(o_path)
+        pd.DataFrame({"SPY": spy, "VIX": vix}).to_pickle(a_path)
     return PriceData(close=close, open_=open_, spy=spy, vix=vix)
 
 

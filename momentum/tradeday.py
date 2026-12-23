@@ -215,6 +215,19 @@ def held_slot_counts(held: Sleeves, book: Sleeves) -> Dict[str, int]:
     return {s: min(old[s], new[s]) for s in old if min(old[s], new.get(s, 0)) > 0}
 
 
+def set_aside(sleeves: Sleeves, hold: Iterable[str], st: Settings) -> Tuple[Dict[str, int], int]:
+    """(slots without the `hold` names, slots left to share the rest of the money).
+
+    `hold` is what a buyout paid in shares for a Track J name (RKLB for IRDM,
+    2026-12-17).  It keeps the old name's place and is sold when its sleeves
+    rotate, but the model never picked it, so it is never topped up or trimmed;
+    its cash part spreads over the other slots.
+    """
+    slots = slot_counts(sleeves)
+    held = {s: slots.pop(s) for s in set(hold) if s in slots}
+    return slots, st.slots - sum(held.values())
+
+
 def needs_rebalance(table: pd.DataFrame, track_j_value: float,
                     st: Settings) -> Tuple[bool, str]:
     """Drift over a table built on `held_slot_counts`."""
@@ -312,19 +325,21 @@ def _place(amounts: Dict[str, float], h: Holdings, cash: Dict[str, float],
 
 def plan_buys(h: Holdings, cash: Dict[str, float], prices: Dict[str, float],
               held: Sleeves, book: Sleeves, rebalance: bool = False,
-              st: Settings = Settings()) -> Tuple[List[Order], dict]:
+              st: Settings = Settings(), hold: Iterable[str] = ()) -> Tuple[List[Order], dict]:
     """Orders after the sells, from each account's cash.
 
     `h` is the holdings after the sells.  Without a rebalance only the new
     slots are bought, at pooled cash ÷ new slots.  With one, every name goes to
     its slots x (Track J value ÷ 32): trims first, out of the larger lot.
     Track J's value is its names plus all cash; anything held outside the book
-    (a Track K position) is left out of it and left alone.
+    (a Track K position) is left out of it and left alone, and so are the
+    `hold` names with their slots (see `set_aside`).
     """
-    old, new = slot_counts(held), slot_counts(book)
+    old = slot_counts(held)
+    new, n_slots = set_aside(book, hold, st)
     pooled = cash["Roth"] + cash["Trad"]
     track_j = sum(total_shares(h, s) * prices[s] for s in new) + pooled
-    info = {"track_j_value": track_j, "per_slot": track_j / st.slots}
+    info = {"track_j_value": track_j, "per_slot": track_j / n_slots, "slots": n_slots}
     cash = dict(cash)
     orders: List[Order] = []
     if not rebalance:
@@ -333,7 +348,7 @@ def plan_buys(h: Holdings, cash: Dict[str, float], prices: Dict[str, float],
         info["per_slot"] = per
         amounts = {s: k * per for s, k in added.items()}
     else:
-        table = drift_table(h, prices, new, track_j, st.slots)
+        table = drift_table(h, prices, new, track_j, n_slots)
         amounts = {}
         for s, r in table.iterrows():
             if total_shares(h, s) == 0:

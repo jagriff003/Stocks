@@ -223,3 +223,49 @@ def test_carry_rounding_keeps_the_running_gap_small():
     assert "running" in td.format_orders([o for o in orders if o.side == "buy"], "x")
     with pytest.raises(ValueError):
         td.plan_buys(AFTER_SELLS, CASH, PX, HELD, BOOK, rebalance=True, st=td.Settings(rounding="banker"))
+
+
+def _with_rklb():
+    swap = lambda d: {k: [("RKLB" if s == "IRDM" else s) for s in v] for k, v in d.items()}
+    h = {a: dict(v) for a, v in AFTER_SELLS.items()}
+    h["Trad"]["RKLB"] = int(h["Trad"].pop("IRDM") * 0.4)
+    return h, swap(HELD), swap(BOOK), dict(PX, RKLB=61.0)
+
+
+def test_buyout_shares_are_kept_and_their_cash_spreads():
+    h, held, book, px = _with_rklb()
+    assert h["Trad"]["RKLB"] == 116
+    cash = dict(CASH, Trad=CASH["Trad"] + 290 * 27.0)
+    orders, info = td.plan_buys(h, cash, px, held, book, rebalance=True, hold=["RKLB"])
+    assert "RKLB" not in {o.symbol for o in orders} and info["slots"] == 30
+    rest = sum(td.total_shares(h, s) * px[s] for s in td.slot_counts(book) if s != "RKLB")
+    assert info["per_slot"] == pytest.approx((rest + sum(cash.values())) / 30)
+    # without the hold it would have been topped up: the case this prevents
+    assert "RKLB" in {o.symbol for o in td.plan_buys(h, cash, px, held, book, rebalance=True)[0]}
+    # and when one of its two sleeves rotates, half of it is sold
+    nxt = dict(book, **{"3": ["Z1", "Z2", "Z3", "Z4", "Z5", "Z6", "Z7", "Z8"]})
+    assert [o.shares for o in td.plan_sells(h, book, nxt) if o.symbol == "RKLB"] == [58]
+
+
+def test_convert_and_the_short_sleeve_refusal(tmp_path, monkeypatch, capsys):
+    import importlib.util, json, types
+    spec = importlib.util.spec_from_file_location("trade_day", REPO_ROOT / "scripts" / "trade_day.py")
+    tdy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tdy)
+    for name in ("BOOK", "POSITIONS", "HELD", "PLAN", "ARCHIVE"):
+        monkeypatch.setattr(tdy, name, tmp_path / name.lower())
+    td.save_positions(AFTER_SELLS, tmp_path / "positions")
+    (tmp_path / "held").write_text(json.dumps({"as_of": "2026-12-08", "sleeves": BOOK, "other": []}))
+    ns = types.SimpleNamespace()
+    assert tdy.cmd_convert(ns) == 0
+    assert "290 IRDM -> 116 RKLB and $7,830.00 cash" in capsys.readouterr().out
+    after = td.load_positions(tmp_path / "positions")
+    assert after["Trad"]["RKLB"] == 116 and "IRDM" not in after["Trad"]
+    sl = json.loads((tmp_path / "held").read_text())["sleeves"]
+    assert "RKLB" in sl["0"] and "RKLB" in sl["3"] and "IRDM" not in str(sl)
+    assert tdy.hold_names(sl) == ["RKLB"]
+    assert tdy.cmd_convert(ns) == 0 and "Nothing to convert" in capsys.readouterr().out
+    # 12-22: a book with an empty rotating sleeve must not produce a sell list
+    (tmp_path / "book").write_text(json.dumps({"signal_session": "2026-12-22", "top_n": 8, "last_rotation": {
+        "sleeve": 2, "sleeves": {k: {"names": [] if k == "2" else v} for k, v in BOOK.items()}}}))
+    assert tdy.cmd_sells(ns) == 1 and "bad prices" in capsys.readouterr().out

@@ -8,7 +8,7 @@ PowerShell:
 ```powershell
 # 0. setup, once per terminal
 cd $env:USERPROFILE\OneDrive\Analytics\Stocks
-$py = ".\.venv-1\Scripts\python.exe"
+$py = "$env:LOCALAPPDATA\venvs\stocks\Scripts\python.exe"
 
 ## 1. production (the traded model until Track J graduates)
 #& $py scripts\run_live.py
@@ -21,7 +21,8 @@ $py = ".\.venv-1\Scripts\python.exe"
 ```
 
 4. **Check:** every `Signal session` / last-session date is **today**, and each
-   script exited 0. If not, see part 5.
+   script exited 0. If not, see part 5. Track J stops by itself (exit 1, nothing
+   written) when the closes are missing or stale: see "When prices are late".
 5. **Decide** Track K (part 4 if it is FIRING).
 6. **Trade at Wednesday's open** with `trade_day.py` (part 2, "The trade"):
    sells, then — once they fill — buys from each account's cash; rebalancing
@@ -89,7 +90,7 @@ python directly, so nothing needs activating. Paste this once per terminal:
 
 ```powershell
 cd $env:USERPROFILE\OneDrive\Analytics\Stocks
-$py = ".\.venv-1\Scripts\python.exe"
+$py = "$env:LOCALAPPDATA\venvs\stocks\Scripts\python.exe"
 ```
 
 ### Rotation Tuesday — after 16:15 ET
@@ -200,6 +201,53 @@ step leaves alone.
 plus today's plan, and refuses to write if a book name is missing or a name
 outside the book is held. Otherwise the counts become the record; the old
 record and the plan are kept in `private\positions\`.
+
+### When prices are late (from 2026-12-22)
+
+On 2026-12-22 Yahoo had closes for 3 of 749 names almost six hours after the
+bell. Track J now runs a **PRICE CHECK** before it ranks or writes anything and
+stops with exit 1, leaving the last good book in place, when:
+
+- under 98% of names have a close for the session (normal is over 99.8%);
+- over 10% of closes repeat the day before (normal is under 5%), or SPY has none;
+- the prices end before the session wanted, or that session is still trading.
+
+What to do, in order:
+
+1. **Re-run later the same night, or before the open.** Same command, `--no-cache`.
+2. **Trade during market hours.** The book is still the rotation close; only the
+   fills are later. Pin it, and run the combined report before 16:15 ET:
+   ```powershell
+   & $py scripts\run_live_trackj.py --no-cache --as-of 2026-12-22 --save-charts charts
+   & $py scripts\run_live_combined.py
+   ```
+   The check still applies to the pinned date, so this only works once Yahoo
+   has posted that close.
+3. **Still missing by early afternoon ET: wait a day.** Pin the same date and
+   trade the next session. Look first for an early close (13:00 ET on 24
+   December) or a holiday.
+
+Never sell first and buy later on a guess, and never use the previous day's
+close or the intraday prices as the rotation's. `--accept-prices` overrides the
+check: for a market holiday, or a gap you have looked at. During market hours
+`trade_day.py` also names any quote over 30 minutes old: use the broker's price.
+
+### When a held stock is bought out or changes ticker
+
+Add a line to `corporate_actions.csv` (effective date, old, new, new shares per
+old, cash per old), then:
+
+```powershell
+& $py scripts\trade_day.py convert
+```
+
+It converts the recorded counts and sleeves; check the shares against the
+broker. The new shares keep the old name's place until its sleeves rotate, then
+sell with them. They are never topped up; the cash spreads over the other slots.
+Track J keeps the sleeves as they were bought (`=== HELD SLEEVES ===`), because
+Yahoo drops a bought-out stock's history and a rebuild would put other names in
+its place. First used for IRDM into RKLB, 2026-12-17. A cash-only buyout has no
+`new`, which this does not handle yet: ask Claude.
 
 ### Remotely (Remote Control, e.g. from the UK)
 
@@ -386,6 +434,8 @@ the log answers whether discretion helped — which nothing else in this repo ca
 | symptom | cause | fix |
 |---|---|---|
 | `Signal session` is not today | stale price cache, or a provider failure | re-run with `--no-cache` |
+| Track J: `STOPPED: no book, snapshot or chart written` | the PRICE CHECK refused the session | part 2, "When prices are late" |
+| `An Application Control policy has blocked this file` | Windows Smart App Control (enforcing since December 2026) blocks unsigned programs, including the old `.venv-1` | use `$py` as above: built from the signed `C:\Python314`. `statsmodels` is still blocked; only `analyze_smart_money.py` needs it |
 | combined report: `Track J's books are from … but the store ends …` | Track J not re-run today | run `run_live_trackj.py --no-cache --no-plots`, then the report |
 | combined report: `live/trackj_book.json missing` | Track J never run on this machine since the export was added | run `run_live_trackj.py` |
 | combined report: `rotation calendars disagree` | anchor or calendar changed in one place only | stop and look — both must use the 2026-09-15 anchor |
@@ -556,7 +606,7 @@ Point the action at the venv's python directly rather than at a shell, so no
 console is needed:
 
 ```
-Program:   %USERPROFILE%\OneDrive\Analytics\Stocks\.venv-1\Scripts\python.exe
+Program:   %LOCALAPPDATA%\venvs\stocks\Scripts\python.exe
 Arguments: scripts\run_live.py --save-charts charts
 Start in:  %USERPROFILE%\OneDrive\Analytics\Stocks
 ```

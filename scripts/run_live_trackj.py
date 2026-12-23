@@ -67,6 +67,8 @@ sys.path.insert(0, str(REPO_ROOT))
 from momentum.backtest import _PortfolioBuilder, build_target_portfolios
 from momentum.config import snapshot_config
 from momentum.data import PriceData
+from momentum.heldbook import keep_recorded, load_actions
+from momentum.pricecheck import check_session
 from momentum.experiments import production_config
 from momentum.liquidity import (LiquidityConfig, apply_tradable, dollar_volume,
                                 realized_vol, slippage_panel, tradable_mask)
@@ -161,6 +163,12 @@ def main() -> int:
                    help="pretend today is this date (YYYY-MM-DD)")
     p.add_argument("--no-cache", action="store_true",
                    help="force a fresh download; use this for a real run")
+    p.add_argument("--accept-prices", action="store_true",
+                   help="build the book although the price check refused it "
+                        "(a market holiday, or a gap you have looked at)")
+    p.add_argument("--rederive", action="store_true",
+                   help="rebuild held sleeves from prices instead of keeping "
+                        "the ones recorded in the last live book")
     p.add_argument("--no-snapshot", action="store_true",
                    help="skip the pool snapshot. FOR TESTING ONLY -- the "
                         "snapshot is the point-in-time record that closes "
@@ -221,8 +229,14 @@ def main() -> int:
     syms = pool_symbols(POOL_FILE)
     raw = sorted(set(pd.read_csv(REPO_ROOT / POOL_FILE)["symbol"].dropna())
                  - NON_EQUITY)
-    prices = load_pool_panel(raw + sorted(defensive), start=args.start,
+    # What a held name was turned into (a buyout paid in shares) is priced and
+    # shown, but never ranked: it is outside the pool.
+    actions = load_actions(today)
+    extra = sorted(set(actions["new"]) - set(raw) - defensive)
+    check_symbols(extra, "corporate_actions.csv")
+    prices = load_pool_panel(raw + sorted(defensive) + extra, start=args.start,
                              use_cache=not args.no_cache)
+    extra_close = prices.close.reindex(columns=extra)
     allowed = set(syms) | defensive
     keep = [c for c in prices.close.columns if c in allowed]
     prices = PriceData(close=prices.close[keep], open_=prices.open_[keep],
@@ -240,6 +254,21 @@ def main() -> int:
                            open_=prices.open_.loc[:args.as_of],
                            spy=prices.spy, vix=prices.vix)
         volume = volume.loc[:args.as_of]
+        extra_close = extra_close.loc[:args.as_of]
+
+    # --- are the prices there? ---  Before anything is ranked or written.
+    print("\n=== PRICE CHECK ===")
+    pc = check_session(prices.close, prices.spy, volume,
+                       as_of=today if args.as_of else None)
+    for line in pc.lines():
+        print("  " + line)
+    if not pc.ok:
+        if not args.accept_prices:
+            print("\n*** STOPPED: no book, snapshot or chart written; the last good "
+                  "book is untouched. ***\n    Re-run with --no-cache once the prices "
+                  "are posted. --accept-prices overrides.")
+            return 1
+        degraded.note("price check", RuntimeError("overridden: " + "; ".join(pc.problems)))
 
     session = prices.close.index[-1]
     print(f"\nSignal session: {session:%Y-%m-%d}   "
@@ -391,6 +420,29 @@ def main() -> int:
         rec = builder.select_on(sleeves[j])
         sleeve_books[j] = list(rec["Selected_Stocks"]) if rec else []
 
+    # Sleeves already bought keep the names recorded when they were bought.
+    print("=== HELD SLEEVES ===")
+    if args.rederive:
+        print("  rebuilt from prices (--rederive)")
+    else:
+        import json
+        prior_path = REPO_ROOT / "live" / "trackj_book.json"
+        prior = json.loads(prior_path.read_text()) if prior_path.exists() else None
+        sleeve_books, held_lines, odd = keep_recorded(
+            sleeve_books, sleeves, prior,
+            {"anchor": args.anchor, "every_weeks": args.every_weeks,
+             "tranches": args.tranches, "top_n": cfg.top_n}, actions)
+        for line in held_lines or ["match the record"]:
+            print("  " + line)
+        for msg in odd:
+            degraded.note("held sleeves", RuntimeError(msg))
+    short = [j for j, n in sleeve_books.items() if len(n) < cfg.top_n]
+    if short:
+        print(f"  *** sleeve(s) {short} have fewer than {cfg.top_n} names ***")
+        degraded.note("held sleeves", RuntimeError(f"short sleeve(s) {short}"))
+    for n in extra:
+        close_now[n] = extra_close[n].reindex([session]).iloc[0]
+
     from collections import Counter
     counts = Counter()
     for names in sleeve_books.values():
@@ -511,8 +563,9 @@ def main() -> int:
     # --- correlation and sector mix of the COMBINED book ---
     print("=== CORRELATION ===")
     try:
-        cols = [h for h in held if h in prices.close.columns]
-        mats = correlation_matrices(prices.close[cols]) if len(cols) > 1 else {}
+        panel = pd.concat([prices.close, extra_close], axis=1)
+        cols = [h for h in held if h in panel.columns]
+        mats = correlation_matrices(panel[cols]) if len(cols) > 1 else {}
         for period, matrix in mats.items():
             matrix.to_csv(out / ("trackj_correlation_%dd.csv" % period))
         if args.corr_window in mats:
@@ -808,8 +861,8 @@ def main() -> int:
             held_fig = None
             if held:
                 lookback = min(args.chart_days, len(prices.close))
-                sub = prices.close[[h for h in held
-                                    if h in prices.close.columns]]
+                panel = pd.concat([prices.close, extra_close], axis=1)
+                sub = panel[[h for h in held if h in panel.columns]]
                 sub = sub.iloc[-lookback:].dropna(axis=1, how="all")
                 if not sub.empty:
                     held_fig, ax = plt.subplots(figsize=(13, 7))

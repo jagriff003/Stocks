@@ -330,9 +330,16 @@ def load_data(symbols: List[str],
         spy = spy.reindex(close.index).ffill()
         vix = vix.reindex(close.index).ffill()
 
-        close.to_pickle(close_path)
-        open_.to_pickle(open_path)
-        pd.DataFrame({"SPY": spy, "VIX": vix}).to_pickle(aux_path)
+        from .pricecheck import MIN_COVERAGE, tail_coverage
+        cov = tail_coverage(close)
+        if cov < MIN_COVERAGE:
+            print(f"\n*** WARNING: only {cov:.1%} of names have a close for "
+                  f"{close.index[-1]:%Y-%m-%d}. The provider has not posted the "
+                  f"session; do NOT trade on it. Not cached. ***\n")
+        else:
+            close.to_pickle(close_path)
+            open_.to_pickle(open_path)
+            pd.DataFrame({"SPY": spy, "VIX": vix}).to_pickle(aux_path)
 
     # --- unsettled session guard ---
     # Last, so it sees the panel every caller actually receives — cached or
